@@ -1,1 +1,3 @@
-export type SwaggerGenerateAllExecutorSchema = Record<string, never>;
+export interface SwaggerGenerateAllExecutorSchema {
+  outputRoot?: string;
+}
