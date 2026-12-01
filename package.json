@@ -225,10 +225,5 @@
         }
       }
     }
-  },
-  "overrides": {
-    "openapi-typescript": {
-      "typescript": "$typescript"
-    }
   }
 }
