@@ -5,6 +5,7 @@ import { DocumentBuilder } from '@nestjs/swagger';
 import { createJiti } from 'jiti';
 import { generateOpenApi } from './openapi-generator';
 import type { OpenApiGeneratorOptions } from './openapi-generator';
+import { DEFAULT_OUTPUT_ROOT } from '../output-root';
 
 interface BackendModule {
   AppModule: OpenApiGeneratorOptions['appModule'];
@@ -82,7 +83,10 @@ function findBackends(workspaceRoot: string): Backend[] {
   return backends;
 }
 
-export async function generateAllBackends(workspaceRoot: string) {
+export async function generateAllBackends(
+  workspaceRoot: string,
+  outputRoot = DEFAULT_OUTPUT_ROOT
+) {
   const backends = findBackends(workspaceRoot);
   const loader = createJiti(join(workspaceRoot, 'package.json'));
   let hasErrors = false;
@@ -99,14 +103,16 @@ export async function generateAllBackends(workspaceRoot: string) {
       console.log(` Generating ${backend.name}...`);
 
       const distPath = join(backend.root, 'dist/app/app.module');
-      const srcPath = join(backend.root, 'src/app/app.module');
+      const srcPath = join(backend.root, 'src/app/app.module.ts');
+      const modulePath = existsSync(srcPath) ? srcPath : distPath;
 
-      let mod;
-      try {
-        mod = await loader.import<BackendModule>(distPath);
-      } catch {
-        mod = await loader.import<BackendModule>(srcPath);
+      if (modulePath === distPath) {
+        console.warn(
+          `Source module not found at ${srcPath}; using dist. Rebuild the backend to reflect changes.`
+        );
       }
+      console.log(` Loading AppModule from ${modulePath}`);
+      const mod = await loader.import<BackendModule>(modulePath);
 
       if (!mod?.AppModule) {
         throw new Error('AppModule not found');
@@ -154,12 +160,8 @@ export async function generateAllBackends(workspaceRoot: string) {
         backend.name || backend.root.split('/').pop() || 'backend'
       );
 
-      // Write openapi.json to data-access-api-client/src/lib/{backend-slug}/openapi.json
-      const apiClientLibDir = join(
-        workspaceRoot,
-        'libs/shared/frontend/data-access-api-client/src/lib',
-        backendSlug
-      );
+      // Write each schema alongside its generated client.
+      const apiClientLibDir = join(workspaceRoot, outputRoot, backendSlug);
       const outputPath = join(apiClientLibDir, 'openapi.json');
 
       await generateOpenApi({
