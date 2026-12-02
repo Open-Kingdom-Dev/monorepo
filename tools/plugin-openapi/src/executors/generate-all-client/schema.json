@@ -7,7 +7,7 @@
   "properties": {
     "outputRoot": {
       "type": "string",
-      "description": "Relative path where generated clients should be written.",
+      "description": "Path relative to the workspace root for schema discovery and generated clients.",
       "default": "libs/shared/frontend/data-access-api-client/src/lib"
     }
   },
