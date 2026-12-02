@@ -3,11 +3,11 @@ import { generateAllBackends } from './generate-backends';
 import { SwaggerGenerateAllExecutorSchema } from './schema';
 
 const runExecutor: PromiseExecutor<SwaggerGenerateAllExecutorSchema> = async (
-  _options,
+  options,
   context
 ) => {
   try {
-    await generateAllBackends(context.root);
+    await generateAllBackends(context.root, options.outputRoot);
     return { success: true };
   } catch (error) {
     logger.error('Failed to generate OpenAPI documentation');
