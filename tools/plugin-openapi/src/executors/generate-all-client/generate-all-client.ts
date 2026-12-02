@@ -9,6 +9,7 @@ import {
 import { join, relative } from 'path';
 import { generateEndpoints } from '@rtk-query/codegen-openapi';
 import type { GenerateAllClientExecutorSchema } from './schema';
+import { DEFAULT_OUTPUT_ROOT } from '../output-root';
 
 interface BackendProject {
   name: string;
@@ -27,7 +28,7 @@ const runExecutor: PromiseExecutor<GenerateAllClientExecutorSchema> = async (
   const workspaceRoot = context.root ?? process.cwd();
   const outputRoot = join(
     workspaceRoot,
-    options.outputRoot ?? 'libs/shared/frontend/data-access-api-client/src/lib'
+    options.outputRoot ?? DEFAULT_OUTPUT_ROOT
   );
 
   const backends = findBackends(outputRoot);
