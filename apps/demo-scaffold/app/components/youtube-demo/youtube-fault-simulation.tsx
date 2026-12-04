@@ -15,7 +15,7 @@ export function YoutubeFaultSimulation({
   onSetErrorMode,
 }: YoutubeFaultSimulationProps) {
   return (
-    <div className="border rounded-xl bg-white shadow-sm p-5 space-y-4">
+    <div className="border rounded-xl bg-white shadow-xs p-5 space-y-4">
       <h3 className="font-bold text-gray-900 border-b pb-2 text-md">
         Fault Simulation
       </h3>

@@ -313,7 +313,7 @@ export default function GcsDemo() {
         </div>
 
         <div className="space-y-8">
-          <div className="border rounded-lg p-6 bg-white shadow-sm">
+          <div className="border rounded-lg p-6 bg-white shadow-xs">
             <h2 className="text-xl font-semibold mb-4">Upload a file</h2>
             <form onSubmit={handleUpload} className="space-y-4">
               <div>
@@ -358,7 +358,7 @@ export default function GcsDemo() {
             </div>
           </div>
 
-          <div className="border rounded-lg p-6 bg-white shadow-sm">
+          <div className="border rounded-lg p-6 bg-white shadow-xs">
             <h2 className="text-xl font-semibold mb-4">GCS Twin Status</h2>
             <TwinStatus />
           </div>

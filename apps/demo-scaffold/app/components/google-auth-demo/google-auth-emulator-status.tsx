@@ -37,7 +37,7 @@ export const GoogleAuthEmulatorStatus: React.FC<
   const isOnline = status?.running && status?.healthy;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
+    <div className="rounded-xl border border-border bg-card p-6 shadow-xs">
       <div className="flex items-center justify-between border-b border-border pb-4 mb-4">
         <div className="flex items-center gap-2.5">
           <Server className="h-5 w-5 text-primary" />
@@ -105,7 +105,7 @@ export const GoogleAuthEmulatorStatus: React.FC<
         <button
           onClick={onReset}
           disabled={resetting || !status?.running}
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-input bg-background px-4 py-2 text-sm font-medium text-foreground shadow-xs transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-50"
           title="Reset seed data and clear API logs"
         >
           <RotateCcw className="h-4 w-4" />
