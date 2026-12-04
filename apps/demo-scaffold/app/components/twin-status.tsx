@@ -89,7 +89,7 @@ export function TwinStatus() {
   const interceptorActive = status?.interceptorActive ?? false;
 
   return (
-    <div className="border rounded-lg p-5 bg-white shadow-sm space-y-4">
+    <div className="border rounded-lg p-5 bg-white shadow-xs space-y-4">
       <div className="border-b pb-3 flex justify-between items-center">
         <h3 className="font-semibold text-gray-900 text-md">
           Twin Environment Launcher
@@ -203,14 +203,14 @@ export function TwinStatus() {
         <button
           onClick={handleStart}
           disabled={running || starting}
-          className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition duration-150 ease-in-out shadow-sm"
+          className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition duration-150 ease-in-out shadow-xs"
         >
           {starting ? 'Starting...' : 'Boot All'}
         </button>
         <button
           onClick={handleStop}
           disabled={!running || stopping}
-          className="px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition duration-150 ease-in-out shadow-sm"
+          className="px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition duration-150 ease-in-out shadow-xs"
         >
           {stopping ? 'Stopping...' : 'Shutdown'}
         </button>

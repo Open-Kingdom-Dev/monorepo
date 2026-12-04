@@ -15,7 +15,7 @@ export function AppleMusicSearchResults({
 
   if (songs.length === 0 && playlists.length === 0) {
     return (
-      <div className="border rounded-xl bg-white shadow-sm p-6 text-center text-gray-500 text-sm font-medium">
+      <div className="border rounded-xl bg-white shadow-xs p-6 text-center text-gray-500 text-sm font-medium">
         No results. Run a search query to explore catalog fixtures.
       </div>
     );
@@ -24,7 +24,7 @@ export function AppleMusicSearchResults({
   return (
     <div className="space-y-6">
       {songs.length > 0 && (
-        <div className="border rounded-xl bg-white shadow-sm p-5 space-y-3">
+        <div className="border rounded-xl bg-white shadow-xs p-5 space-y-3">
           <h4 className="font-bold text-gray-900 text-sm border-b pb-2">
             Songs
           </h4>
@@ -72,7 +72,7 @@ export function AppleMusicSearchResults({
       )}
 
       {playlists.length > 0 && (
-        <div className="border rounded-xl bg-white shadow-sm p-5 space-y-3">
+        <div className="border rounded-xl bg-white shadow-xs p-5 space-y-3">
           <h4 className="font-bold text-gray-900 text-sm border-b pb-2">
             Playlists
           </h4>
