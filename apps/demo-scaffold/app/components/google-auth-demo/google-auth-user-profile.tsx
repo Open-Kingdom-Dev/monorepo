@@ -56,7 +56,7 @@ export const GoogleAuthUserProfile: React.FC<GoogleAuthUserProfileProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-emerald-500/30 bg-card p-6 shadow-sm space-y-5">
+    <div className="rounded-xl border border-emerald-500/30 bg-card p-6 shadow-xs space-y-5">
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-2">
           <UserCheck className="h-5 w-5 text-emerald-500" />
@@ -86,7 +86,7 @@ export const GoogleAuthUserProfile: React.FC<GoogleAuthUserProfileProps> = ({
         <img
           src={userProfile.picture}
           alt={userProfile.name}
-          className="w-14 h-14 rounded-full border-2 border-emerald-500/30 object-cover shadow-sm bg-muted"
+          className="w-14 h-14 rounded-full border-2 border-emerald-500/30 object-cover shadow-xs bg-muted"
           onError={(e) => {
             // Fallback for avatar image
             (e.target as HTMLImageElement).src =

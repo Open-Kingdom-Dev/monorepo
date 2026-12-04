@@ -61,6 +61,7 @@
     "@swc/core": "1.16.21",
     "@swc/helpers": "0.5.23",
     "@swc/jest": "~0.2.38",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "10.4.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "16.3.0",
@@ -79,7 +80,6 @@
     "@vitest/coverage-v8": "5.1.0",
     "@vitest/ui": "5.1.0",
     "ajv": "^8.0.0",
-    "autoprefixer": "10.4.13",
     "babel-jest": "30.3.0",
     "cross-env": "^7.0.3",
     "drizzle-kit": "^0.31.8",
@@ -102,7 +102,7 @@
     "nx": "24.0.3",
     "postcss": "8.5.32",
     "prettier": "^2.6.2",
-    "tailwindcss": "3.4.3",
+    "tailwindcss": "^4.3.5",
     "ts-jest": "29.4.9",
     "ts-node": "10.9.1",
     "tslib": "^2.3.0",
@@ -113,8 +113,8 @@
     "vite": "8.3.5",
     "vite-plugin-dts": "~4.5.0",
     "vitest": "5.1.0",
-    "webpack-cli": "7.3.1",
     "webpack": "5.112.2",
+    "webpack-cli": "7.3.1",
     "webpack-dev-server": "5.2.7"
   },
   "workspaces": [
@@ -201,6 +201,25 @@
           "port": 4873,
           "config": ".verdaccio/config.yml",
           "storage": "tmp/local-registry/storage"
+        }
+      },
+      "verify-tailwind-consumer": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "dependsOn": [
+          {
+            "projects": [
+              "@open-kingdom/shared-frontend-ui-theme",
+              "@open-kingdom/shared-frontend-ui-primitives",
+              "@open-kingdom/shared-frontend-ui-notifications",
+              "@open-kingdom/shared-feature-notifications",
+              "@open-kingdom/demo-scaffold"
+            ],
+            "target": "build"
+          }
+        ],
+        "options": {
+          "command": "node tools/validation/verify-tailwind-consumer.mjs"
         }
       }
     }

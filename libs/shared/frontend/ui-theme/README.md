@@ -1,96 +1,103 @@
 # @open-kingdom/shared-frontend-ui-theme
 
-Tailwind CSS preset, design tokens, and light/dark mode helpers for OpenKingdom frontend apps.
+Semantic HSL tokens, Tailwind CSS 4 utilities, animations, and light/dark/system mode helpers.
 
-## Install
+## Install and configure
 
 ```bash
-npm install @open-kingdom/shared-frontend-ui-theme
+npm install @open-kingdom/shared-frontend-ui-theme tailwindcss@^4.3 tailwindcss-animate
+npm install -D @tailwindcss/vite@^4.3
 ```
 
-## Set up in 3 steps
+Add `tailwindcss()` from `@tailwindcss/vite` to your Vite plugins. For PostCSS apps, use `@tailwindcss/postcss` instead of the old `tailwindcss` PostCSS plugin. Tailwind 4 handles imports and prefixing itself.
 
-### 1. Import the tokens in your app's main CSS
+In your app's main CSS (adjust `source()` to your app source directory):
 
 ```css
-/* styles.css */
-@import '@open-kingdom/shared-frontend-ui-theme/styles/tokens.css';
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss' source('./src');
+@import '@open-kingdom/shared-frontend-ui-theme/styles.css';
 ```
 
-**Why:** `tokens.css` defines the HSL CSS variables (`--primary`, `--background`, etc.) under `:root` and `.dark`. The Tailwind preset in step 2 references these variables — the classes won't resolve if the file isn't loaded. Importing it before `@tailwind` ensures the variables exist by the time Tailwind's base layer emits `body { @apply bg-background text-foreground }`.
+The second import provides tokens, semantic color/radius utilities, class-based dark variants, accordion animations, and `tailwindcss-animate` utilities used by Radix popovers and dialogs. It also registers installed `@open-kingdom` frontend packages' `dist` files with `@source`, so their component classes survive production builds without copying package globs into every app. This covers shared frontend, shared feature, and CRM frontend packages under npm's scoped package layout.
 
-### 2. Use the preset in `tailwind.config.js`
+For workspace packages resolved directly to TypeScript source, register their frontend source directories using `@source` in the application's stylesheet; see `apps/demo-scaffold/styles.css`. Custom package layouts or symlinked packages outside the npm scope may need an explicit `@source` to their actual location.
 
-```js
-const preset = require('@open-kingdom/shared-frontend-ui-theme/tailwind.config.js');
+## Theme initialization
 
-module.exports = {
-  presets: [preset],
-  content: ['./src/**/*.{ts,tsx,html}', './node_modules/@open-kingdom/shared-frontend-*/dist/**/*.{js,mjs}', './node_modules/@open-kingdom/shared-feature-*/dist/**/*.{js,mjs}'],
-};
-```
-
-**Why:** The preset provides the semantic color mappings (`bg-primary` → `hsl(var(--primary))`) and `darkMode: 'class'`. The two `node_modules` globs are required because Tailwind v3 only scans files listed in `content` — classes in published `dist` files would otherwise be purged. The globs are scoped to `shared-frontend-*` and `shared-feature-*` to avoid scanning backend packages (which don't ship Tailwind classes). Tailwind v3 does not merge `content` arrays from presets, so the globs must live in your config, not the preset.
-
-Install only the packages you need — the globs only match what's actually present in `node_modules`.
-
-### 3. Add the anti-flash script to `index.html`
-
-```html
-<script>
-  try {
-    if (localStorage.getItem('theme-mode') === 'dark') {
-      document.documentElement.classList.add('dark');
-    }
-  } catch (e) {}
-</script>
-```
-
-**Why:** If a user's last selection was dark mode, the page must render with the `dark` class on `<html>` _before_ CSS paints — otherwise they see a light→dark flash on every load. This must be an inline `<script>` in `<head>` so the browser executes it synchronously before applying stylesheets; React components, `useLayoutEffect`, and ES module side effects all run after the initial paint and cannot prevent the flash in a Vite SPA.
-
-Done. Use semantic classes like `bg-primary`, `text-foreground`, `border-input` anywhere in your app.
-
-## Toggle dark mode
+Call `initializeColorMode()` once before rendering the app. It applies the saved preference, follows OS changes in system mode, and synchronizes changes from other tabs. Its return value removes the listeners.
 
 ```tsx
-import { useColorMode } from '@open-kingdom/shared-frontend-ui-theme';
+import { initializeColorMode, useColorMode } from '@open-kingdom/shared-frontend-ui-theme';
 
-function ThemeToggle() {
-  const { mode, setMode } = useColorMode();
-  return <button onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>{mode === 'light' ? 'Dark' : 'Light'} mode</button>;
+initializeColorMode();
+
+function ThemePicker() {
+  const { mode, resolvedMode, setMode } = useColorMode();
+  return (
+    <select
+      aria-label="Theme"
+      value={mode}
+      onChange={(event) => {
+        const value = event.target.value;
+        if (value === 'light' || value === 'dark' || value === 'system') setMode(value);
+      }}
+    >
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+      <option value="system">System ({resolvedMode})</option>
+    </select>
+  );
 }
 ```
 
-## Customize brand colors
+To avoid a flash before React runs, put this inline script in `<head>` before your stylesheet:
 
-Override the CSS variables after importing `tokens.css`:
+```html
+<script>
+  var mode;
+  try {
+    mode = localStorage.getItem('theme-mode');
+  } catch (e) {}
+  document.documentElement.classList.toggle('dark', mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches));
+</script>
+```
+
+Missing or invalid stored preferences use system mode. Explicit light/dark choices persist across reloads; when storage is blocked they remain usable for the current session. SSR snapshots use system/light until hydration.
+
+## Customize colors
+
+Override variables after the imports. Existing token names and HSL triplet values remain supported:
 
 ```css
-@import '@open-kingdom/shared-frontend-ui-theme/styles/tokens.css';
-
 :root {
   --primary: 262 83% 58%;
   --primary-foreground: 0 0% 100%;
 }
-
 .dark {
   --primary: 262 70% 68%;
 }
 ```
 
-Values are HSL triplets without the `hsl()` wrapper — the preset wraps them as `hsl(var(--primary))` at build time, which lets Tailwind generate opacity modifiers (`bg-primary/50`) automatically.
+Semantic utilities such as `bg-primary`, `text-foreground`, `border-input`, and `bg-primary/50` use these variables at runtime.
 
-Override order matters: your CSS variables must come after the `@import` so they win the cascade. Every Tailwind class (`bg-primary`, `text-foreground`, etc.) will instantly reflect the new values — no rebuild needed.
+## Migration from Tailwind 3
+
+- Requires Tailwind CSS 4.3+; Tailwind 3 is no longer supported. See Tailwind's [upgrade guide](https://tailwindcss.com/docs/upgrade-guide) for browser requirements and utility changes.
+- Replace the old `./tailwind.config.js` preset and `@tailwind` directives with the two CSS imports above. The JavaScript preset export has been removed.
+- Remove the old Tailwind PostCSS plugin and autoprefixer configuration when using the Vite plugin. Keep other PostCSS plugins your app needs.
+- Remove consumer `content` globs for these published packages; source registration is included in `styles.css` (related issue #218).
+- The `./styles/tokens.css` export remains available for token-only uses. It doesn't register semantic utilities, animations, or package sources; normal Tailwind consumers should import `./styles.css` instead.
+- The default color preference is now `system`. `getColorMode()` and the hook's `mode` return the preference; use `getResolvedColorMode()` or `resolvedMode` for the effective light/dark appearance.
+- `cn` uses tailwind-merge 3, matching Tailwind 4.
 
 ## API
 
-| Export         | Description                                                                    |
-| -------------- | ------------------------------------------------------------------------------ |
-| `cn`           | `clsx` + `tailwind-merge` — merges class names and resolves Tailwind conflicts |
-| `getColorMode` | Read the current mode from `localStorage`                                      |
-| `setColorMode` | Set the mode (persists + toggles `.dark` on `<html>`)                          |
-| `useColorMode` | React hook returning `{ mode, setMode }`, re-renders on mode changes           |
+| Export                 | Description                                                             |
+| ---------------------- | ----------------------------------------------------------------------- |
+| `cn`                   | Merge class names and resolve Tailwind conflicts                        |
+| `ColorMode`            | `'light' \| 'dark' \| 'system'`                                         |
+| `getColorMode`         | Read the saved preference, defaulting to system                         |
+| `getResolvedColorMode` | Resolve the preference to light/dark                                    |
+| `setColorMode`         | Persist and apply the preference, notify subscribers                    |
+| `initializeColorMode`  | Apply the preference and listen for OS/storage changes; returns cleanup |
+| `useColorMode`         | React hook returning `{ mode, resolvedMode, setMode }`                  |

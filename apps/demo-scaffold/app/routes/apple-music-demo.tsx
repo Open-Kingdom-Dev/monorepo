@@ -12,7 +12,7 @@ export default function AppleMusicDemo() {
   const demo = useAppleMusicDemo();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#FFF5F6] via-white to-[#FAFBFC] relative overflow-hidden">
+    <div className="min-h-screen bg-linear-to-b from-[#FFF5F6] via-white to-[#FAFBFC] relative overflow-hidden">
       {/* Background Ambient Spheres for Apple Music Glow */}
       <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] rounded-full bg-red-400/10 blur-[120px] pointer-events-none" />
       <div className="absolute top-[40%] right-[-10%] w-[500px] h-[500px] rounded-full bg-pink-400/5 blur-[100px] pointer-events-none" />

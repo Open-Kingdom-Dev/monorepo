@@ -69,7 +69,7 @@ export function AppNav() {
         <button
           onClick={() => setIsOpen(!isOpen)}
           className={cn(
-            'flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-foreground/80 focus:outline-none select-none',
+            'flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-foreground/80 focus:outline-hidden select-none',
             isMockServerActive
               ? 'text-foreground font-semibold'
               : 'text-muted-foreground'

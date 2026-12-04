@@ -30,7 +30,7 @@
     ]
   },
   "peerDependencies": {
-    "tailwindcss": "^3.4.0",
+    "tailwindcss": "^4.3.0",
     "react": "^19.0.0"
   }
 }

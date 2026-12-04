@@ -29,22 +29,16 @@ export const store = configureStore({
 });
 ```
 
-### Required: Tailwind config must include `ui-notifications` content
+## Tailwind 4 setup
 
-```javascript
-// tailwind.config.js
-const baseConfig = require('@open-kingdom/shared-frontend-ui-theme/tailwind.config.js');
+Use Tailwind CSS 4.3+ and import the shared theme in your application's main CSS:
 
-module.exports = {
-  presets: [baseConfig],
-  content: [
-    './src/**/*.{ts,tsx}',
-    // Include ui-notifications component paths for Tailwind class scanning:
-    '../../libs/shared/frontend/ui-notifications/src/**/*.{ts,tsx}',
-    '../../libs/shared/frontend/feature-notifications/src/**/*.{ts,tsx}',
-  ],
-};
+```css
+@import 'tailwindcss' source('./src');
+@import '@open-kingdom/shared-frontend-ui-theme/styles.css';
 ```
+
+The theme import registers installed frontend packages for class scanning and provides semantic tokens and animations. No Tailwind 3 preset or consumer package globs are needed. See the [theme setup and migration guide](../ui-theme/README.md) for build integration and light/dark/system initialization.
 
 ---
 

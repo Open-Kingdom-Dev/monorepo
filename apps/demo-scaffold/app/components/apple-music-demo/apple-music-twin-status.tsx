@@ -18,7 +18,7 @@ export function AppleMusicTwinStatus({ demo }: AppleMusicTwinStatusProps) {
   } = demo;
 
   return (
-    <div className="border rounded-xl bg-white shadow-sm p-5 space-y-4">
+    <div className="border rounded-xl bg-white shadow-xs p-5 space-y-4">
       <div className="flex justify-between items-center border-b pb-2">
         <h3 className="font-bold text-gray-900 text-md">Twin Lifecycle</h3>
         {loadingStatus ? (

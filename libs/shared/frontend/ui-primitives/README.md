@@ -155,23 +155,16 @@ import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from '@
 
 ---
 
-## Tailwind Setup
+## Tailwind 4 setup
 
-These primitives reference semantic palette classes from `shared-frontend-ui-theme` (`bg-background`, `text-foreground`, `bg-muted`, `border-border`, `ring-ring`, etc.). The host application's Tailwind config must extend the base config from `ui-theme` and include this library's source files in its `content` glob:
+Use Tailwind CSS 4.3+ and import the shared theme in your application's main CSS:
 
-```js
-// tailwind.config.js
-const baseConfig = require('@open-kingdom/shared-frontend-ui-theme/tailwind.config.js');
-
-module.exports = {
-  presets: [baseConfig],
-  content: [
-    './src/**/*.{ts,tsx}',
-    '../../node_modules/@open-kingdom/shared-frontend-ui-primitives/src/**/*.{ts,tsx}',
-    // …other @open-kingdom/* libs the app uses
-  ],
-};
+```css
+@import 'tailwindcss' source('./src');
+@import '@open-kingdom/shared-frontend-ui-theme/styles.css';
 ```
+
+The theme import registers installed frontend packages for class scanning and provides semantic tokens and animations. No Tailwind 3 preset or consumer package globs are needed. See the [theme setup and migration guide](../ui-theme/README.md) for build integration and light/dark/system initialization.
 
 ---
 

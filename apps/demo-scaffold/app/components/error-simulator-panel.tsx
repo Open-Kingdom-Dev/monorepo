@@ -58,7 +58,7 @@ export function ErrorBanner({ mode }: { mode: ErrorModeStateDto }) {
 
       <div className="relative p-6">
         <div className="flex items-start gap-4">
-          <div className="flex-shrink-0 pt-1">
+          <div className="shrink-0 pt-1">
             <svg
               className="h-10 w-10 text-red-600"
               fill="none"
@@ -150,7 +150,7 @@ export function ErrorSimulatorPanel() {
   return (
     <div className="space-y-6">
       {/* Control panel */}
-      <div className="border rounded-lg p-6 bg-white shadow-sm">
+      <div className="border rounded-lg p-6 bg-white shadow-xs">
         <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
           <span role="img" aria-label="Flask">
             🧪
@@ -195,7 +195,7 @@ export function ErrorSimulatorPanel() {
                 disabled={isDisabled || modeActive}
                 className={`px-3 py-2 text-sm rounded-lg border-2 text-left transition-all ${
                   selectedType === mode.type
-                    ? 'border-blue-500 bg-blue-50 text-blue-900 font-medium shadow-sm'
+                    ? 'border-blue-500 bg-blue-50 text-blue-900 font-medium shadow-xs'
                     : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
                 } ${
                   isDisabled || modeActive
@@ -228,7 +228,7 @@ export function ErrorSimulatorPanel() {
               onChange={(e) => setBucketName(e.target.value)}
               placeholder="app-assets"
               disabled={isDisabled || modeActive}
-              className="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border px-3 py-2 disabled:bg-gray-100 disabled:cursor-not-allowed"
+              className="block w-full rounded-md border-gray-300 shadow-xs focus:border-blue-500 focus:ring-blue-500 sm:text-sm border px-3 py-2 disabled:bg-gray-100 disabled:cursor-not-allowed"
             />
           </div>
         )}
@@ -251,7 +251,7 @@ export function ErrorSimulatorPanel() {
                 setFailEveryN(Math.max(2, parseInt(e.target.value) || 2))
               }
               disabled={isDisabled || modeActive}
-              className="block w-24 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border px-3 py-2 disabled:bg-gray-100 disabled:cursor-not-allowed"
+              className="block w-24 rounded-md border-gray-300 shadow-xs focus:border-blue-500 focus:ring-blue-500 sm:text-sm border px-3 py-2 disabled:bg-gray-100 disabled:cursor-not-allowed"
             />
             <p className="text-xs text-gray-500 mt-1">
               Every {failEveryN}nd request will return 500 (deterministic)

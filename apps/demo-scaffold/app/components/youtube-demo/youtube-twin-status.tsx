@@ -24,7 +24,7 @@ export function YoutubeTwinStatus({
   onResetTwin,
 }: YoutubeTwinStatusProps) {
   return (
-    <div className="border rounded-xl bg-white shadow-sm p-5 space-y-4">
+    <div className="border rounded-xl bg-white shadow-xs p-5 space-y-4">
       <div className="border-b pb-3 flex justify-between items-center">
         <h3 className="font-bold text-gray-900 text-md">Twin Environment</h3>
         <span
@@ -63,14 +63,14 @@ export function YoutubeTwinStatus({
         <button
           onClick={onStartTwin}
           disabled={activeTwin || startingTwin}
-          className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition disabled:opacity-50"
+          className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-xs transition disabled:opacity-50"
         >
           {startingTwin ? 'Starting...' : 'Start'}
         </button>
         <button
           onClick={onStopTwin}
           disabled={!activeTwin || stoppingTwin}
-          className="px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg shadow-sm transition disabled:opacity-50"
+          className="px-3 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-lg shadow-xs transition disabled:opacity-50"
         >
           {stoppingTwin ? 'Stopping...' : 'Stop'}
         </button>

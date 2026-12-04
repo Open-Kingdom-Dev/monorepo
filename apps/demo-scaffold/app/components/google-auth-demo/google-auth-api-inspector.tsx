@@ -46,7 +46,7 @@ export const GoogleAuthApiInspector: React.FC<GoogleAuthApiInspectorProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+    <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-border bg-muted/40 px-6 py-4">
         <div className="flex items-center gap-2.5">
