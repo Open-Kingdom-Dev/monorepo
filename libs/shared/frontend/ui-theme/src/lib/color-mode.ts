@@ -1,31 +1,88 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 
-type ColorMode = 'light' | 'dark';
+export type ColorMode = 'light' | 'dark' | 'system';
 
 const STORAGE_KEY = 'theme-mode';
+const CHANGE_EVENT = 'color-mode-change';
+let memoryMode: ColorMode = 'system';
+let memoryOnly = false;
 
 export function getColorMode(): ColorMode {
-  if (typeof window === 'undefined') return 'light';
-  return (localStorage.getItem(STORAGE_KEY) as ColorMode) || 'light';
+  if (typeof window === 'undefined') return 'system';
+  if (memoryOnly) return memoryMode;
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return stored === 'light' || stored === 'dark' ? stored : 'system';
+  } catch {
+    return memoryMode;
+  }
+}
+
+export function getResolvedColorMode(): 'light' | 'dark' {
+  const mode = getColorMode();
+  if (mode !== 'system') return mode;
+  return typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+}
+
+function applyColorMode(): void {
+  document.documentElement.classList.toggle(
+    'dark',
+    getResolvedColorMode() === 'dark'
+  );
 }
 
 export function setColorMode(mode: ColorMode): void {
-  localStorage.setItem(STORAGE_KEY, mode);
-  document.documentElement.classList.toggle('dark', mode === 'dark');
-  window.dispatchEvent(new Event('color-mode-change'));
+  memoryMode = mode;
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, mode);
+    memoryOnly = false;
+  } catch {
+    // Keep the choice usable when storage is unavailable.
+    memoryOnly = true;
+  }
+  applyColorMode();
+  window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
 function subscribe(callback: () => void) {
-  window.addEventListener('color-mode-change', callback);
-  return () => window.removeEventListener('color-mode-change', callback);
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const update = () => {
+    applyColorMode();
+    callback();
+  };
+  const storage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) update();
+  };
+  window.addEventListener(CHANGE_EVENT, update);
+  window.addEventListener('storage', storage);
+  media.addEventListener('change', update);
+  applyColorMode();
+  return () => {
+    window.removeEventListener(CHANGE_EVENT, update);
+    window.removeEventListener('storage', storage);
+    media.removeEventListener('change', update);
+  };
+}
+
+/** Call once at app startup; the returned function removes the listeners. */
+export function initializeColorMode(): () => void {
+  return subscribe(() => undefined);
 }
 
 export function useColorMode() {
   const mode = useSyncExternalStore(
     subscribe,
     getColorMode,
-    () => 'light' as ColorMode
+    () => 'system' as const
   );
-  const setMode = useCallback((m: ColorMode) => setColorMode(m), []);
-  return { mode, setMode } as const;
+  const resolvedMode = useSyncExternalStore(
+    subscribe,
+    getResolvedColorMode,
+    () => 'light' as const
+  );
+  return { mode, resolvedMode, setMode: setColorMode } as const;
 }
