@@ -33,7 +33,9 @@ Each has options and a lean. The lean is a starting point, not a verdict.
 | App owns `configureStore` and imports each slice (today, via a fixed lib) | Explicit, easy to read                                                | Every new feature edits the store. Agents must remember to |
 | RTK 2 `combineSlices` + `slice.injectInto` / `withLazyLoadedSlices`       | Features register themselves, slices can lazy-load with routes, typed | Newer API, fewer examples for LLMs to copy                 |
 
-**Lean:** `combineSlices` with injection. It lets one toolchain agent add a feature without touching the store file, which matters for parallel agents.
+**Decided (D25, 2026-12-15):** explicit registration in the app's `store.ts`, plus a test that fails on unregistered slices. Claude Code writes most of the code: one file shows the whole store, and a missed step fails a test instead of failing silently at runtime. Injection's parallel-agent benefit is small, since §5.4 keeps store-touching items sequential.
+
+_Earlier lean:_ `combineSlices` with injection, so one agent could add a feature without touching the store file.
 
 ### 2. Grid/table state (columns, sort, filters)
 
@@ -55,10 +57,11 @@ Each has options and a lean. The lean is a starting point, not a verdict.
 
 **Lean:** cap it now (e.g. the last 200 entries, with a proper id). Discuss moving logs out of the store later.
 
-### 4. Auth session in the store, given the hybrid session (D13)
+### 4. Auth session in the store, given server sessions (D13)
 
-- Access token: in memory only (Redux, not persisted). Refresh cookie: httpOnly, never visible to JS.
-- On load: call refresh → `/me` to rehydrate. Drop `localStorage` persistence of the token.
+- No token in JavaScript or Redux. The session cookie is httpOnly and never visible to JS.
+- The auth slice holds the user, their permissions and the CSRF token, all from `GET /auth/me`.
+- On load: call `/auth/me` to rehydrate. A 401 clears the slice and goes to login. Drop `localStorage` persistence.
 - Cross-tab: logout in one tab logs out the others (`BroadcastChannel`). In or out for v1?
 
 **Lean:** as above, with cross-tab logout in v1 (it's small).
@@ -75,7 +78,7 @@ Each has options and a lean. The lean is a starting point, not a verdict.
 
 ### 6. What persists across reload?
 
-**Lean:** theme and table layouts persist (`localStorage`). The session persists through the refresh cookie. Filters persist through the URL. Nothing else does. No redux-persist.
+**Lean:** theme and table layouts persist (`localStorage`). The session persists through the session cookie. Filters persist through the URL. Nothing else does. No redux-persist.
 
 ### 7. RTK Query conventions
 
@@ -103,7 +106,7 @@ Proposal: use openapi-react-query (a thin wrapper over TanStack Query + `openapi
 
 - **Portability is roughly a wash.** openapi-react-query is React-only; openapi-ts has no Vue/Angular/Svelte wrapper. RTK Query's core (`@reduxjs/toolkit/query`) is UI-agnostic too, with an Angular binding (`ngrx-rtk-query`, community). Either way a framework move rewrites the call sites and keeps the generated types.
 - **The realistic move is Angular** (post-v1 evaluation, D2), and that would likely apply to new apps, not migrate existing ones.
-- **Switching cost:** replace the codegen plugin (built on `@rtk-query/codegen-openapi`), `baseApi`, auth hydration, error autologger, and the planned 401 → refresh → retry and realtime-into-cache paths.
+- **Switching cost:** replace the codegen plugin (built on `@rtk-query/codegen-openapi`), `baseApi`, auth hydration, error autologger, and the planned CSRF header, 401 handling and realtime-into-cache paths.
 - **Two libraries anyway:** Redux stays for auth, notifications and logs (D19), so we'd run two caches — the "accidentally use both" risk, built in.
 - **Fair points:** TanStack Query is more widely used and its devtools are good; keeping generated API types framework-agnostic is worth doing (RTK codegen already emits plain TS types).
 
@@ -112,7 +115,7 @@ Proposal: use openapi-react-query (a thin wrapper over TanStack Query + `openapi
 ## Outcome checklist
 
 - [ ] D19 confirmed or amended
-- [ ] Store composition approach chosen (Q1)
+- [x] Store composition approach chosen (Q1) → D25
 - [ ] Grid state + one-vs-two table libs decided (Q2) → ok-monorepo issue if the slice gets removed
 - [ ] Logger cap (Q3) → ok-monorepo issue
 - [ ] Auth store shape + cross-tab (Q4)
