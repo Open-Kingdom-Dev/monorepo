@@ -19,7 +19,7 @@ npm exec nx run @open-kingdom/demo-scaffold:test -- --runInBand --testPathPatter
 npm exec nx run @open-kingdom/source:verify-tailwind-consumer
 ```
 
-The consumer target builds the packages and demo, packs four packages with `npm pack`, installs those tarballs into a fresh OS temp directory outside the workspace, and runs a production Vite build. It checks generated selectors that occur only in installed package code, then runs Chromium tests against both the isolated consumer and demo production builds. It retains the temp directory (including its lockfile and test results) and prints its path. Ports 4398 and 4399 must be available.
+The consumer target builds the packages and demo, packs four packages with `npm pack`, installs those tarballs into a fresh OS temp directory outside the workspace, and runs a production Vite build. It checks generated selectors that occur only in installed package code, then runs Chromium tests against both the isolated consumer and demo production builds. It deletes the temp directory after a successful run; failed runs keep it (path printed at start) for debugging, and `KEEP_TAILWIND_CONSUMER=1` retains it on success too. Ports 4398 and 4399 must be available.
 
 The fixture's CSS scans only its `src` directory plus the shared theme's package sources, preventing workspace files and test assertions from accidentally supplying component classes. Assertions cover button/input styles, toast dimensions and semantic backgrounds, feature container utilities, dialog animation/open/close, class-based dark variants, actual body colors, reload persistence, and live OS changes. The demo test also creates and dismisses a real notification.
 
@@ -29,8 +29,7 @@ The fixture's CSS scans only its `src` directory plus the shared theme's package
 - Nx lint/typecheck: passed for the demo and four shared packages, including dependencies.
 - Shared component tests: 11 passed; theme behavior tests: 4 passed; focused demo Home tests: 7 passed.
 - Isolated consumer and production demo browser verification: 3 Chromium tests passed, including generated-selector checks.
-- Validated with Tailwind CSS / Vite plugin 4.3.5, Vite 8.3.5, and Playwright 1.57.0. The passing isolated install and lockfile are retained at `/var/folders/6k/wg_kj0jx0yq8r4plc12vsfzw0000gn/T/open-kingdom-tailwind-KhkjsM` on the validation machine.
-- In-app browser discovery returned no available browser; browser verification uses the automated Chromium tests above.
+- Validated with Tailwind CSS / Vite plugin 4.3.5, Vite 8.3.5, and Playwright 1.57.0.
 
 Validation initially caught source patterns that omitted published package classes even though workspace builds passed. The final patterns include recursive JavaScript file globs. This is the regression that connects the implementation to #218.
 
