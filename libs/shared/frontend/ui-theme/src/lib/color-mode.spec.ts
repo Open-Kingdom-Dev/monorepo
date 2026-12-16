@@ -106,4 +106,14 @@ describe('color preference', () => {
       write.mockRestore();
     }
   });
+
+  it('treats system mode as light when matchMedia is unavailable', () => {
+    Reflect.deleteProperty(window, 'matchMedia');
+    const { result, unmount } = renderHook(() => useColorMode());
+    expect(result.current.mode).toBe('system');
+    expect(result.current.resolvedMode).toBe('light');
+    act(() => result.current.setMode('dark'));
+    expect(result.current.resolvedMode).toBe('dark');
+    unmount();
+  });
 });

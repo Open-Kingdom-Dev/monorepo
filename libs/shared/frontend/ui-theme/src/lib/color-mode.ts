@@ -18,13 +18,17 @@ export function getColorMode(): ColorMode {
   }
 }
 
+/** Undefined where matchMedia is unavailable (e.g. jsdom); system mode then resolves to light. */
+function darkSchemeQuery(): MediaQueryList | undefined {
+  return typeof window === 'undefined'
+    ? undefined
+    : window.matchMedia?.('(prefers-color-scheme: dark)');
+}
+
 export function getResolvedColorMode(): 'light' | 'dark' {
   const mode = getColorMode();
   if (mode !== 'system') return mode;
-  return typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light';
+  return darkSchemeQuery()?.matches ? 'dark' : 'light';
 }
 
 function applyColorMode(): void {
@@ -49,7 +53,7 @@ export function setColorMode(mode: ColorMode): void {
 }
 
 function subscribe(callback: () => void) {
-  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const media = darkSchemeQuery();
   const update = () => {
     applyColorMode();
     callback();
@@ -59,12 +63,12 @@ function subscribe(callback: () => void) {
   };
   window.addEventListener(CHANGE_EVENT, update);
   window.addEventListener('storage', storage);
-  media.addEventListener('change', update);
+  media?.addEventListener('change', update);
   applyColorMode();
   return () => {
     window.removeEventListener(CHANGE_EVENT, update);
     window.removeEventListener('storage', storage);
-    media.removeEventListener('change', update);
+    media?.removeEventListener('change', update);
   };
 }
 
