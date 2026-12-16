@@ -1,6 +1,6 @@
 # Fast-Track Toolchain — Project Brief
 
-> **Status:** draft v0.1 (2026-11-12) — living document. Decisions below are the v1 starting point, not final. Update the Decision Log when something changes; don't silently rewrite history.
+> **Status:** draft v0.2 (2026-12-15: D11, D13 amended; D25 added) — living document. Decisions below are the v1 starting point, not final. Update the Decision Log when something changes; don't silently rewrite history.
 
 ## 1. Purpose
 
@@ -63,20 +63,21 @@ How we'll know it's working. Targets are proposals. Calibrate them after the pil
 | D8  | Scope               | Greenfield only                                                                                                                                                                                            | Post-v1: brownfield implementation/reorganisation                                                   |
 | D9  | Gaps                | Build in app, file upstream GitHub issue; human approves any new third-party dependency. Dedupe against open issues first; capped per run (D21)                                                            | Tune caps after first runs                                                                          |
 | D10 | Auth methods        | Email/password + Google, invite-only, password reset                                                                                                                                                       | Post-v1: SSO/SAML, MFA, magic links, self-registration                                              |
-| D11 | Authorization       | Permission-based on `util-rbac`, `admin`/`user` roles seeded. Single tenant                                                                                                                                | Post-v1: multi-tenancy                                                                              |
+| D11 | Authorization | Permission-based on `util-rbac`, `admin`/`user` roles seeded. Single tenant. **Deny by default:** every backend route declares `@Public()`, `@Authenticated()` or `@RequirePermission()`, and a test fails on any route that declares none. Amended 2026-12-15 (was: a route with no permission was open to any logged-in user) | Post-v1: multi-tenancy |
 | D12 | Admin panel         | Users list, invite, assign role, deactivate, activity log                                                                                                                                                  | —                                                                                                   |
-| D13 | Session             | **Hybrid:** short-lived access JWT in memory (Bearer) + rotating refresh token in httpOnly cookie                                                                                                          | Needs a larger discussion later: stronger option (BFF/server sessions) and client-chosen hosted IdP |
+| D13 | Session | **Server sessions:** opaque session ID in an httpOnly, Secure, SameSite=Lax cookie; session state stored server-side. App and API on one origin. CSRF token on every state-changing request. No token in JavaScript, no refresh-and-retry. Amended 2026-12-15 (was: hybrid, access JWT in memory + rotating refresh cookie) | Post-v1: client-chosen hosted IdP (Auth0, Keycloak, Entra ID) via backend OIDC that ends in the same session cookie |
 | D14 | Component library   | ShadCN-style components in shared `ui-primitives`, themed via CSS variables. An app may vendor a single component only as a documented exception (→ upstream candidate)                                    | —                                                                                                   |
 | D15 | Tailwind            | Upgrade ok-monorepo to Tailwind 4 as a separate step before theming                                                                                                                                        | —                                                                                                   |
 | D16 | Theme               | Light / dark / system, brand palette from intake                                                                                                                                                           | —                                                                                                   |
 | D17 | Navigation          | React Router **data-mode SPA**, sidebar + top bar shell, **one route config** drives routes, menu, guards, breadcrumbs                                                                                     | Post-v1: framework mode/SSR for customer-facing apps; top-nav shell variant                         |
 | D18 | API layer           | REST + OpenAPI → RTK Query codegen only. Considered: openapi-react-query (TanStack Query + openapi-fetch); rejected — React-only, so no cheaper framework move, and adds a second cache beside Redux (D19) | Realtime needed soon after v1 (§8)                                                                  |
-| D19 | State management    | Server state → RTK Query. Redux slices → cross-cutting client state only (auth, preferences, notifications). URL → filters/sort/pagination. Local state → forms, UI toggles                                | Detailed RTK discussion still pending (§8)                                                          |
+| D19 | State management | Server state → RTK Query. Redux slices → cross-cutting client state only (auth, preferences, notifications). URL → filters/sort/pagination. Local state → forms, UI toggles | Store composition settled in D25; rest of the RTK discussion still pending (§8) |
 | D20 | Database            | SQLite + Drizzle                                                                                                                                                                                           | Postgres option before production use                                                               |
 | D21 | Issue format & caps | GitHub issue template `.github/ISSUE_TEMPLATE/toolchain-gap.md` (six sections). Starting caps: **≤3 new issues and ≤5 comments per run**, configurable                                                     | Caps are a guess — adjust from real runs                                                            |
 | D22 | Tests               | e2e (Playwright, twins only) covers every scaffolded happy path. Unit tests only for logic e2e covers poorly. No coverage thresholds yet                                                                   | —                                                                                                   |
 | D23 | Cross-cutting in v1 | Structured logging, toasts, error boundary/autologger, env config, WCAG AA baseline (a11y is a quality bar on every item, not its own item)                                                                | —                                                                                                   |
 | D24 | Target apps         | Mostly internal-to-customer business apps; some customer-facing                                                                                                                                            | Drives post-v1 priority of SSR/framework mode                                                       |
+| D25 | Store composition | App owns `store.ts`: `configureStore` lists every reducer and middleware explicitly. No `injectInto` or lazy slices. A unit test fails if any slice with a `*Key` constant (in the app or a feature lib it uses) is missing from the store. Reason: Claude Code writes most of the code; one file shows the whole store, and a missed step fails a test instead of failing silently at runtime | If bundle size ever needs route-level lazy slices |
 
 ## 5. Harness design
 
@@ -156,15 +157,17 @@ Each section: what exists in ok-monorepo today, v1 scope, prerequisites, and the
 ### 6.1 API layer
 
 - **Exists:** `data-access-api-client` (`baseApi`, auth slice), OpenAPI → RTK Query codegen plugin, `feature-error-autologger`.
-- **v1:** `baseApi` wired; codegen scripts working end-to-end in the new repo; global `ValidationPipe`; error autologger middleware; 401 → refresh → retry (for D13).
+- **v1:** `baseApi` wired; codegen scripts working end-to-end in the new repo; global `ValidationPipe`; error autologger middleware; `baseApi` sends the CSRF token in a header on every non-GET request; a 401 clears the auth slice and sends the user to login, with no refresh-and-retry (D13).
 - **Rule:** never a second `createApi()` for the backend; generated hooks only.
+- **Rule:** `baseApi` calls same-origin relative URLs (`/api/...`). Never `credentials: 'include'` to another origin, and no CORS credentials on the backend.
 - **Rule:** one data-fetching library. ESLint `no-restricted-imports` bans `@tanstack/react-query`, `openapi-react-query` and `openapi-fetch` in generated apps (D18).
-- **Realtime constraint:** don't block it — keep the auth token usable for a socket/SSE handshake, and keep server-pushed updates flowing into the RTK Query cache (`onCacheEntryAdded`) rather than a parallel store.
+- **Realtime constraint:** don't block it — authenticate a socket/SSE connection with the same session cookie (same origin) and check the session on connect, and keep server-pushed updates flowing into the RTK Query cache (`onCacheEntryAdded`) rather than a parallel store.
 
 ### 6.2 State management
 
 - **Exists:** root-store composition pattern (`demo-scaffold` `store.config.ts`), `*Key` constant convention, logger + notifications slices.
-- **v1:** root store with api, auth, logger, notifications; written guidance (D19) in the generated app's `.claude/rules/` so feature work follows it.
+- **v1:** root store with api, auth, logger, notifications, registered explicitly in the app's `store.ts` (D25), plus the unregistered-slice test; written guidance (D19) in the generated app's `.claude/rules/` so feature work follows it.
+- **Rule:** an item that adds a slice registers it in `store.ts` in the same commit. The unregistered-slice test enforces it.
 - **Pending:** the detailed RTK discussion (§8) may refine D19 before this item is finalised.
 
 ### 6.3 User management & admin panel
@@ -172,12 +175,20 @@ Each section: what exists in ok-monorepo today, v1 scope, prerequisites, and the
 - **Exists:** `feature-authentication` (JWT, `@Public()`, `JwtAuthGuard`), `data-access-users`, `feature-user-management` (backend + frontend, invitations), `util-rbac`, `data-access-activity-log`, Google auth emulator (twin).
 - **v1:** login/logout, Google login, invite → accept, password reset, `admin`/`user` roles with permissions, admin panel (D12), seed first admin.
 - **Today (checked 2026-11-12):** login survives a refresh only because the JWT is stored in `localStorage` (`storagePersistence(localStorage)`) and loaded back without checking it. When the access token expires (1h in the demo app, 60s library default), the user is effectively logged out. There's no refresh endpoint and no cookie, and `baseApi` doesn't handle a 401. No e2e test reloads the page. Any XSS can read the token.
-- **Rule:** the demo app's `localStorage` token persistence is for showcasing libraries only. It is **never** used in a toolchain-generated app. Generated apps use the hybrid session (D13) and nothing else. Item files must say so explicitly, so agents don't copy `apps/demo-scaffold/app/store.config.ts`.
-- **Prereqs in ok-monorepo:** the hybrid session (D13).
-  - Backend: rotating refresh token in an httpOnly/Secure/SameSite cookie, `/auth/refresh` with reuse detection (hashed and stored server-side), logout revokes it, short access-token lifetime, CORS credentials if the frontend is on another origin.
-  - Frontend: drop `localStorage` persistence. On startup, call refresh and keep the token in memory. Wrap `baseApi` to refresh and retry once on a 401 (`credentials: 'include'`).
-  - Password reset, if it isn't already present.
-- **e2e:** login/logout; login → reload → still logged in; invite → accept → first login; admin assigns role; deactivated user is blocked; non-admin redirected from admin pages; password reset.
+- **Also today (checked 2026-12-15):** `PermissionGuard` lets any logged-in user reach a route that has no `@RequirePermission` (allow by default). ok-monorepo has no user deactivation, no logout endpoint and no password reset.
+- **Rule:** the demo app's `localStorage` token persistence is for showcasing libraries only. It is **never** used in a toolchain-generated app. Generated apps use server sessions (D13) and nothing else. Item files must say so explicitly, so agents don't copy `apps/demo-scaffold/app/store.config.ts`.
+- **Rule:** deny by default (D11). Every controller or handler declares `@Public()`, `@Authenticated()` or `@RequirePermission()`. Frontend guards are UX only.
+- **Prereqs in ok-monorepo:** server sessions (D13) and the missing account pieces.
+  - Sessions: `sessions` table (hashed session ID, user ID, created, last seen, expiry). Login creates one and sets the cookie; issue a new ID on login and on role change. Idle timeout plus absolute lifetime. The auth guard loads the session and the user on every request and rejects inactive users.
+  - CSRF: token bound to the session, returned by `GET /auth/me`, required in a header on POST/PUT/PATCH/DELETE.
+  - Same origin: Vite dev proxy for `/api`; in production the SPA and API share one origin (Nest static serving or a reverse proxy).
+  - Google login (D10): the backend OAuth callback creates the session. SameSite=Lax lets the redirect back carry the cookie.
+  - `util-rbac`: global guard rejects routes with no access declaration; add `@Authenticated()`; a test walks every route (Nest `DiscoveryService`) and fails on any undeclared one.
+  - Deactivation: `deactivatedAt` on users; deactivated users can't log in and their sessions are deleted.
+  - Logout: `POST /auth/logout` deletes the session and clears the cookie.
+  - Password reset: single-use hashed token, short expiry, sent with `feature-email`; a reset deletes the user's other sessions.
+  - Frontend: drop `localStorage` persistence. On startup call `/auth/me` to fill the auth slice (user, permissions, CSRF token). A 401 clears it and goes to login.
+- **e2e:** login/logout; login → reload → still logged in; invite → accept → first login; admin assigns role; deactivated user is blocked, including a session already open; request without the CSRF token is rejected; logout → back button shows login; non-admin redirected from admin pages; password reset.
 
 ### 6.4 Theming
 
@@ -217,20 +228,20 @@ Each section: what exists in ok-monorepo today, v1 scope, prerequisites, and the
 
 | Topic          | Question                                                                                                                                                                                                                                                  |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RTK usage      | Detailed rules for what goes in Redux vs local vs URL vs RTK Query; persistence; selector patterns. Must happen before item 6.2 is finalised                                                                                                              |
-| Auth / session | Larger discussion: stronger option than hybrid (BFF/server sessions), and plugging in a client-chosen hosted IdP (Auth0, Keycloak, Entra ID, …)                                                                                                           |
+| RTK usage      | Detailed rules for what goes in Redux vs local vs URL vs RTK Query; persistence; selector patterns. Must happen before item 6.2 is finalised. Store composition settled (D25) |
+| Auth / session | Server sessions settled (D13, 2026-12-15). Still open: plugging in a client-chosen hosted IdP (Auth0, Keycloak, Entra ID, …) |
 | Realtime       | Client-dependent. One project used SSE but removed it for privacy concerns, replacing it with iframes using access-restricted parent/child messaging. Need a pattern menu (WebSocket gateway, SSE, postMessage/iframe) with privacy criteria for choosing |
 | Issue caps     | Are 3 issues / 5 comments per run right?                                                                                                                                                                                                                  |
 | Parallel items | Which items are actually independent (§5.4)?                                                                                                                                                                                                              |
 
 ## 9. Post-v1 roadmap (known)
 
-Brownfield mode · multi-tenancy · SSO/SAML, MFA, magic links, self-registration · hosted IdP support · realtime · Postgres · CI pipeline · Docker/deploy (GCP?) · i18n · forms library · feature flags · analytics · framework mode/SSR + top-nav shell for customer-facing apps · frontend-only/backend-only modes · Angular evaluation · **align `demo-scaffold` with the toolchain**: move the reference app onto the same solutions a generated app uses (hybrid session, route config/app shell, store composition), so it becomes a faithful reference and the showcase-only lists in item files shrink.
+Brownfield mode · multi-tenancy · SSO/SAML, MFA, magic links, self-registration · hosted IdP support · realtime · Postgres · CI pipeline · Docker/deploy (GCP?) · i18n · forms library · feature flags · analytics · framework mode/SSR + top-nav shell for customer-facing apps · frontend-only/backend-only modes · Angular evaluation · **align `demo-scaffold` with the toolchain**: move the reference app onto the same solutions a generated app uses (server sessions, route config/app shell, store composition), so it becomes a faithful reference and the showcase-only lists in item files shrink.
 
 ## 10. Getting started (suggested order)
 
 1. Do research task 1 (requirements) — lightweight; it validates §4.
-2. Land the ok-monorepo prerequisites: publish the codegen plugin and resolve the remaining publish items (6.0), Tailwind 4 (D15), hybrid session (D13), app-shell/route-config library (6.5). Each is a normal ok-monorepo PR.
+2. Land the ok-monorepo prerequisites: publish the codegen plugin and resolve the remaining publish items (6.0), Tailwind 4 (D15), server sessions with deny-by-default authorization, deactivation, logout and password reset (D13, D11, §6.3), app-shell/route-config library (6.5). Each is a normal ok-monorepo PR.
 3. Write `items/00-bootstrap.md` and the orchestrator skill; get bootstrap alone producing a green repo.
 4. Add items one at a time in §6 order, running the harness end-to-end after each.
 5. Hold the RTK discussion before 6.2 (prep: [Fast-Track-RTK-Discussion.md](Fast-Track-RTK-Discussion.md)); hold the auth discussion before post-v1 auth work.
