@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -104,8 +105,12 @@ assert.ok(
   'Missing animation plugin keyframes'
 );
 npm('exec', 'playwright', 'test');
-console.log(
-  `Tailwind consumer passed (${
-    version ? `npm ${version}` : 'local npm tarballs'
-  }). Retained at ${consumer}`
-);
+const result = `Tailwind consumer passed (${
+  version ? `npm ${version}` : 'local npm tarballs'
+})`;
+if (process.env.KEEP_TAILWIND_CONSUMER === '1') {
+  console.log(`${result}. Retained at ${consumer}`);
+} else {
+  rmSync(consumer, { recursive: true, force: true });
+  console.log(`${result}. Set KEEP_TAILWIND_CONSUMER=1 to retain the install.`);
+}
