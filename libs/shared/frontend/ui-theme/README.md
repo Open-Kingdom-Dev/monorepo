@@ -86,7 +86,7 @@ Semantic utilities such as `bg-primary`, `text-foreground`, `border-input`, and 
 - Replace the old `./tailwind.config.js` preset and `@tailwind` directives with the two CSS imports above. The JavaScript preset export has been removed.
 - Remove the old Tailwind PostCSS plugin and autoprefixer configuration when using the Vite plugin. Keep other PostCSS plugins your app needs.
 - Remove consumer `content` globs for these published packages; source registration is included in `styles.css` (related issue #218).
-- The `./styles/tokens.css` export remains available for token-only uses. It doesn't register semantic utilities, animations, or package sources; normal Tailwind consumers should import `./styles.css` instead.
+- The `./styles/tokens.css` export remains available for token-only uses: it contains only the CSS variables (no `@apply`), so it works without the theme's utilities. It doesn't register semantic utilities, base border/body styles, animations, or package sources; normal Tailwind consumers should import `./styles.css` instead.
 - The default color preference is now `system`. `getColorMode()` and the hook's `mode` return the preference; use `getResolvedColorMode()` or `resolvedMode` for the effective light/dark appearance.
 - `cn` uses tailwind-merge 3, matching Tailwind 4.
 
