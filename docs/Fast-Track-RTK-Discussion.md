@@ -1,6 +1,6 @@
 # Fast-Track Toolchain — RTK Discussion Brief
 
-> **Status:** resolved (discussed 2026-11-20). Outcomes are recorded in the [RTK decision log (#219)](https://github.com/Open-Kingdom-Dev/monorepo/pull/219); store composition is D25 in [Fast-Track-Toolchain.md](Fast-Track-Toolchain.md). The questions and leans below are kept as the pre-discussion record; where a decision differs from the lean, the decision log wins.
+> **Status:** resolved (discussed 2026-11-20). Outcomes are recorded in the [RTK decision log](Fast-Track-RTK-Decisions-Mubarek.md); store composition is D25 in [Fast-Track-Toolchain.md](Fast-Track-Toolchain.md). The questions and leans below are kept as the pre-discussion record; where a decision differs from the lean, the decision log wins.
 
 ## Starting rule (D19, agreed as the baseline)
 
@@ -66,7 +66,7 @@ _Earlier lean:_ `combineSlices` with injection, so one agent could add a feature
 
 **Lean:** as above, with cross-tab logout in v1 (it's small).
 
-**Decided (#219):** RTK Query owns `GET /auth/me`. Components read the user, permissions and CSRF token from that query; there's no copy of the account in Redux. A Redux slice may hold transient auth UI status only (e.g. "signing out"). `baseApi`'s `prepareHeaders` reads the CSRF token from the cached `/auth/me` result. Login invalidates the `/auth/me` tag so the new session's token is fetched. On 401 and logout, dispatch `baseApi.util.resetApiState()` so no account data survives the session, and broadcast logout so other tabs do the same. Cross-tab logout is in v1.
+**Decided ([decision log](Fast-Track-RTK-Decisions-Mubarek.md)):** RTK Query owns `GET /auth/me`. Components read the user, permissions and CSRF token from that query; there's no copy of the account in Redux. A Redux slice may hold transient auth UI status only (e.g. "signing out"). `baseApi`'s `prepareHeaders` reads the CSRF token from the cached `/auth/me` result. Login invalidates the `/auth/me` tag so the new session's token is fetched. A 401 from `/auth/me` on a fresh load means signed out: show login, no reset. When a session that existed ends (logout, a 401 from any other endpoint, or a 401 from `/auth/me` after it had succeeded), dispatch `baseApi.util.resetApiState()` so no account data survives the session; the refetched `/auth/me` then gets the plain signed-out 401, so it doesn't loop. On logout, broadcast it so other tabs do the same. Cross-tab logout is in v1.
 
 ### 5. Forms
 
@@ -116,7 +116,7 @@ Proposal: use openapi-react-query (a thin wrapper over TanStack Query + `openapi
 
 ## Outcome checklist
 
-Outcomes and reasoning are in the [RTK decision log (#219)](https://github.com/Open-Kingdom-Dev/monorepo/pull/219).
+Outcomes and reasoning are in the [RTK decision log](Fast-Track-RTK-Decisions-Mubarek.md).
 
 - [x] D19 confirmed; "auth" narrowed to auth UI status (account data lives in RTK Query)
 - [x] Store composition approach chosen (Q1) → D25
