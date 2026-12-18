@@ -13,13 +13,14 @@ It must also provide its HTTP adapter (for example,
 `@nestjs/platform-express`); the frontend provides Redux Toolkit, React, and
 React Redux.
 
-Add targets to an app or tooling project's Nx configuration:
+Add targets to the backend project's Nx configuration:
 
 ```json
 {
   "targets": {
     "swagger": {
-      "executor": "@open-kingdom/plugin-openapi:swagger-generate-all"
+      "executor": "@open-kingdom/plugin-openapi:swagger-generate-all",
+      "dependsOn": ["^build"]
     },
     "client": {
       "executor": "@open-kingdom/plugin-openapi:generate-all-client",
@@ -32,8 +33,13 @@ Add targets to an app or tooling project's Nx configuration:
 Backends are discovered under `apps/*/package.json` when `openapi` is `true`
 or an object whose `enabled` field is not `false`. Each backend must export
 `AppModule` from `src/app/app.module.ts` or `dist/app/app.module.js`. Source is
-preferred so regeneration reflects edits without a build. If source is absent,
-the executor uses dist and warns that it must be rebuilt to reflect changes.
+preferred so regeneration reflects edits to the app's own code without a build.
+If source is absent, the executor uses dist and warns that it must be rebuilt
+to reflect changes. Workspace libraries the app imports are not loaded from
+source: they resolve to their built output, so a controller edited in a library
+only appears after that library is rebuilt. The `"dependsOn": ["^build"]` above
+handles this when the target sits on the backend project; if you put the target
+elsewhere, build the backend's libraries before regenerating.
 It logs the module path it loads and reports load errors without trying another
 module, so a broken source edit cannot silently use stale dist. Generation
 starts the Nest application without listening on a port, so its required
@@ -62,7 +68,8 @@ and supply `baseApi.ts` in that directory. For example:
   "targets": {
     "swagger": {
       "executor": "@open-kingdom/plugin-openapi:swagger-generate-all",
-      "options": { "outputRoot": "src/api" }
+      "options": { "outputRoot": "src/api" },
+      "dependsOn": ["^build"]
     },
     "client": {
       "executor": "@open-kingdom/plugin-openapi:generate-all-client",
