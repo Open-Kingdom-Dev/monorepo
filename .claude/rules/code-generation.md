@@ -70,7 +70,7 @@ Do not regenerate these — they already exist:
 - User invitation system → use `feature-user-management`
 - Generic data grid → use `ui-datagrid` + `DataGrid`
 - Toast notifications → use `feature-notifications` + `NotificationToastContainer`
-- Theme system → use `ui-theme` (`tokens.css` + Tailwind preset + `useColorMode`)
+- Theme system → use `ui-theme` (`styles.css` + `initializeColorMode` + `useColorMode`)
 - Type-safe env config → use `poly-util-env-config` + `ConfigService`
 - Database connection setup → use `data-access-database-setup` + `DatabaseSetupModule`
 

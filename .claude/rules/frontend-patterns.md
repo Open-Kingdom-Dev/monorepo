@@ -120,16 +120,18 @@ dispatch(
 
 ## Theming
 
-There is no theme provider. `ui-theme` exports `cn`, `getColorMode`, `setColorMode` and `useColorMode`; colors come from CSS variables in `tokens.css` (imported at the top of the app's main CSS file) that the Tailwind preset maps to classes. Light/dark mode is a `.dark` class on `<html>`, persisted in `localStorage` under `theme-mode`.
+There is no theme provider. `ui-theme` exports `cn`, `initializeColorMode`, `useColorMode`, `getColorMode`, `getResolvedColorMode`, `setColorMode` and the `ColorMode` type (`'light' | 'dark' | 'system'`); colors come from CSS variables that the shared `styles.css` maps to Tailwind classes (see Tailwind Setup below). Light/dark mode is a `.dark` class on `<html>`, persisted in `localStorage` under `theme-mode`.
 
 ### Applying the Saved Mode at Startup
 
 ```tsx
 // main.tsx, before createRoot(...).render(...)
-import { getColorMode, setColorMode } from '@open-kingdom/shared-frontend-ui-theme';
+import { initializeColorMode } from '@open-kingdom/shared-frontend-ui-theme';
 
-setColorMode(getColorMode());
+initializeColorMode();
 ```
+
+It applies the saved mode, follows OS changes in `system` mode and syncs changes across tabs; its return value removes those listeners.
 
 `index.html` also carries an inline `<head>` script that adds `.dark` before first paint, to avoid a light-to-dark flash (see the `ui-theme` README).
 
@@ -139,8 +141,8 @@ setColorMode(getColorMode());
 import { useColorMode } from '@open-kingdom/shared-frontend-ui-theme';
 
 function MyComponent() {
-  const { mode, setMode } = useColorMode();
-  return <button onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>Toggle</button>;
+  const { mode, resolvedMode, setMode } = useColorMode();
+  return <button onClick={() => setMode(resolvedMode === 'light' ? 'dark' : 'light')}>Toggle</button>;
 }
 ```
 
