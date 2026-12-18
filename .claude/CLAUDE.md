@@ -75,7 +75,7 @@ monorepo/
 | `@open-kingdom/shared-frontend-feature-error-autologger`  | `createReduxRTKErrorMiddleware`                       | Auto error capture               |
 | `@open-kingdom/shared-frontend-feature-user-management`   | User management UI components                         | Admin user/invite UI             |
 | `@open-kingdom/shared-frontend-ui-datagrid`               | `DataGrid`                                            | AG Grid wrapper                  |
-| `@open-kingdom/shared-frontend-ui-theme`                  | `ThemeProvider`, `useTheme`                           | Design tokens + dark mode        |
+| `@open-kingdom/shared-frontend-ui-theme`                  | `useColorMode`, `getColorMode`, `setColorMode`, `cn`  | Design tokens + dark mode        |
 
 ### Isomorphic (Poly)
 
@@ -143,13 +143,14 @@ export class GoogleAuthEmulateStrategy extends PassportStrategy(Strategy, 'googl
 // for the canonical store composition pattern
 const store = createRootStore();
 
+// No theme provider: apply the saved light/dark mode once at startup
+setColorMode(getColorMode());
+
 function Root() {
   return (
     <Provider store={store}>
-      <ThemeProvider>
-        <App />
-        <NotificationToastContainer />
-      </ThemeProvider>
+      <App />
+      <NotificationToastContainer />
     </Provider>
   );
 }

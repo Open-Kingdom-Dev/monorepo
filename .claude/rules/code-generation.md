@@ -16,7 +16,7 @@ Before generating any code, answer:
 6. **Does the frontend need API calls?** → Extend `baseApi` with `injectEndpoints()`
 7. **Does the frontend show tabular data?** → Use `DataGrid` from `ui-datagrid`
 8. **Does the frontend need notifications?** → Use `addNotification` + `NotificationToastContainer`
-9. **Does the frontend need theme-aware styling?** → Use `ThemeProvider` + `useTheme` + Tailwind palette classes
+9. **Does the frontend need theme-aware styling?** → Use `useColorMode` + semantic token classes (`bg-primary`, `text-foreground`) + `cn()`
 
 ## Generating a New Full-Stack Feature
 
@@ -70,7 +70,7 @@ Do not regenerate these — they already exist:
 - User invitation system → use `feature-user-management`
 - Generic data grid → use `ui-datagrid` + `DataGrid`
 - Toast notifications → use `feature-notifications` + `NotificationToastContainer`
-- Theme system → use `ui-theme` + `ThemeProvider`
+- Theme system → use `ui-theme` (`tokens.css` + Tailwind preset + `useColorMode`)
 - Type-safe env config → use `poly-util-env-config` + `ConfigService`
 - Database connection setup → use `data-access-database-setup` + `DatabaseSetupModule`
 

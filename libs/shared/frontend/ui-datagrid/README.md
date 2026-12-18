@@ -8,7 +8,7 @@
 
 ---
 
-React data grid component wrapping AG Grid Community Edition with opinionated defaults (sorting, filtering, pagination, auto-sizing), theme adaptation from the `ui-theme` color system (light/dark mode), optional grid state persistence to any async storage provider, and a Redux slice for multi-instance state and saved view management.
+React data grid component wrapping AG Grid Community Edition with opinionated defaults (sorting, filtering, pagination, auto-sizing), optional grid state persistence to any async storage provider, and a Redux slice for multi-instance state and saved view management.
 
 ---
 
@@ -44,15 +44,6 @@ React data grid component wrapping AG Grid Community Edition with opinionated de
 | ------------------------- | ------ | -------------------------------------------------------------------------- |
 | `useGridStatePersistence` | `hook` | Internal hook for state persistence — consumed by `DataGrid` automatically |
 
-### Theme
-
-| Export                 | Type        | Description                                                       |
-| ---------------------- | ----------- | ----------------------------------------------------------------- |
-| `DataGridThemeAdapter` | `class`     | Converts a `UITheme` and `ThemeMode` into an AG Grid theme object |
-| `ThemeMode`            | `type`      | `'light' \| 'dark'`                                               |
-| `DataGridTheme`        | `type`      | `UITheme \| undefined`                                            |
-| `UITheme`              | `interface` | Subset of `ui-theme` `Theme` that maps to AG Grid parameters      |
-
 ### Constants
 
 | Export                      | Value               | Description                            |
@@ -84,8 +75,6 @@ All AG Grid Community exports are re-exported from `ag-grid-community`. This inc
 | `className`              | `string`                     | No       | —                    | CSS class applied to the grid container                     |
 | `containerStyle`         | `CSSProperties`              | No       | `{ height: 'auto' }` | Inline styles for the grid container                        |
 | `enableRowSelection`     | `boolean`                    | No       | `false`              | Enables multi-row selection with checkboxes                 |
-| `mode`                   | `ThemeMode`                  | No       | —                    | Light or dark mode, passed to `DataGridThemeAdapter`        |
-| `theme`                  | `DataGridTheme`              | No       | —                    | `UITheme` object from `ui-theme`; used to style the grid    |
 | `onStateLoaded`          | `(state: GridState) => void` | No       | —                    | Called after persisted state is restored from storage       |
 | `onStatePersisted`       | `(state: GridState) => void` | No       | —                    | Called after state is written to storage                    |
 
@@ -96,10 +85,6 @@ All AG Grid Community exports are re-exported from `ag-grid-community`. This inc
 | `get`    | `key: string`                | `Promise<string \| null>` | Reads a stored value by key   |
 | `set`    | `key: string, value: string` | `Promise<void>`           | Writes a value by key         |
 | `remove` | `key: string`                | `Promise<void>`           | Removes a stored value by key |
-
-### `UITheme`
-
-`UITheme` is a subset of the `ui-theme` `Theme` interface that maps to AG Grid visual parameters. It contains optional `colors` (with palettes for `primary`, `success`, `warning`, and `error`) and optional `typography` (with `fontFamily.sans` and `fontSize` scale entries).
 
 ### `DataGridView`
 
@@ -166,26 +151,6 @@ const columnDefs: ColDef<Row>[] = [
 
 function UserTable({ rows }: { rows: Row[] }) {
   return <DataGrid rowData={rows} columnDefs={columnDefs} />;
-}
-```
-
-### With theme integration
-
-```tsx
-import { DataGrid } from '@open-kingdom/shared-frontend-ui-datagrid';
-import { useTheme } from '@open-kingdom/shared-frontend-ui-theme';
-
-function ThemedGrid({ rows, cols }) {
-  const { theme, mode } = useTheme();
-
-  return (
-    <DataGrid
-      rowData={rows}
-      columnDefs={cols}
-      theme={theme} // UITheme from ThemeProvider
-      mode={mode} // 'light' | 'dark'
-    />
-  );
 }
 ```
 
