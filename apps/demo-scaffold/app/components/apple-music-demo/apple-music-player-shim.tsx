@@ -89,7 +89,7 @@ export function AppleMusicPlayerShim({ demo }: { demo: AppleMusicDemoHook }) {
                   }}
                 />
               ) : (
-                <div className="w-36 h-36 rounded-2xl bg-gradient-to-br from-red-500 to-pink-600 flex items-center justify-center text-white text-5xl font-light shadow-xl relative z-10">
+                <div className="w-36 h-36 rounded-2xl bg-linear-to-br from-red-500 to-pink-600 flex items-center justify-center text-white text-5xl font-light shadow-xl relative z-10">
                   <FaMusic className="h-12 w-12" />
                 </div>
               )}
@@ -125,7 +125,7 @@ export function AppleMusicPlayerShim({ demo }: { demo: AppleMusicDemoHook }) {
       <div className="space-y-1">
         <div className="relative w-full h-1.5 bg-gray-200/80 rounded-full overflow-hidden">
           <div
-            className="absolute top-0 left-0 h-full bg-gradient-to-r from-red-500 to-pink-500 rounded-full transition-all duration-150"
+            className="absolute top-0 left-0 h-full bg-linear-to-r from-red-500 to-pink-500 rounded-full transition-all duration-150"
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -196,7 +196,7 @@ export function AppleMusicPlayerShim({ demo }: { demo: AppleMusicDemoHook }) {
         <div className="flex items-center gap-2 w-full max-w-xs px-4 text-gray-400">
           <button
             onClick={() => setVolumeLevel(volume > 0 ? 0 : 0.8)}
-            className="hover:text-gray-600 transition flex-shrink-0"
+            className="hover:text-gray-600 transition shrink-0"
             title={volume === 0 ? 'Unmute' : 'Mute'}
           >
             {volume === 0 ? (
@@ -221,7 +221,7 @@ export function AppleMusicPlayerShim({ demo }: { demo: AppleMusicDemoHook }) {
             title={`Volume: ${Math.round(volume * 100)}%`}
           >
             <div
-              className="absolute top-0 left-0 h-full bg-gradient-to-r from-red-400 to-pink-400 rounded-full transition-all duration-75"
+              className="absolute top-0 left-0 h-full bg-linear-to-r from-red-400 to-pink-400 rounded-full transition-all duration-75"
               style={{ width: `${volume * 100}%` }}
             />
             <div

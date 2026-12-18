@@ -21,7 +21,7 @@ export function YoutubeApiInspector({
   copied,
 }: YoutubeApiInspectorProps) {
   return (
-    <div className="border rounded-xl bg-white shadow-sm overflow-hidden mt-8 border-gray-200">
+    <div className="border rounded-xl bg-white shadow-xs overflow-hidden mt-8 border-gray-200">
       <div className="border-b px-6 py-4 flex items-center justify-between bg-gray-50">
         <div className="flex items-center gap-2.5">
           <span className="text-xl">🛠️</span>
@@ -38,7 +38,7 @@ export function YoutubeApiInspector({
         <div className="flex items-center gap-2">
           <button
             onClick={onClearConsole}
-            className="px-3 py-1.5 text-xs border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-100 font-semibold transition bg-white shadow-sm"
+            className="px-3 py-1.5 text-xs border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-100 font-semibold transition bg-white shadow-xs"
           >
             Clear Console
           </button>
@@ -115,7 +115,7 @@ export function YoutubeApiInspector({
           {/* Right panel: Active request details & Response JSON */}
           {activeLog && (
             <div className="lg:col-span-2 p-6 bg-slate-950 text-slate-200 font-mono text-xs flex flex-col h-[400px]">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3 flex-shrink-0">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3 shrink-0">
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-slate-400 font-bold uppercase">
@@ -142,7 +142,7 @@ export function YoutubeApiInspector({
                 </div>
                 <button
                   onClick={onCopyToClipboard}
-                  className="ml-4 px-3 py-1.5 rounded-lg border border-slate-800 hover:border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 font-sans font-medium text-[11px] transition flex items-center gap-1.5 whitespace-nowrap shadow-sm"
+                  className="ml-4 px-3 py-1.5 rounded-lg border border-slate-800 hover:border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 font-sans font-medium text-[11px] transition flex items-center gap-1.5 whitespace-nowrap shadow-xs"
                 >
                   {copied ? (
                     <>

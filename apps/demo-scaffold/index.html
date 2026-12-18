@@ -3,11 +3,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script>
+      var mode;
       try {
-        if (localStorage.getItem('theme-mode') === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
+        mode = localStorage.getItem('theme-mode');
       } catch (e) {}
+      document.documentElement.classList.toggle(
+        'dark',
+        mode === 'dark' ||
+          (mode !== 'light' &&
+            matchMedia('(prefers-color-scheme: dark)').matches)
+      );
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link

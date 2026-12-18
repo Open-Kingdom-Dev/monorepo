@@ -24,7 +24,7 @@ export function AppleMusicFaultSimulation({
   ];
 
   return (
-    <div className="border rounded-xl bg-white shadow-sm p-5 space-y-4">
+    <div className="border rounded-xl bg-white shadow-xs p-5 space-y-4">
       <h3 className="font-bold text-gray-900 border-b pb-2 text-md">
         Fault Simulation
       </h3>
@@ -36,7 +36,7 @@ export function AppleMusicFaultSimulation({
           disabled={!activeTwin || activatingError}
           value={currentErrorType}
           onChange={(e) => handleSetErrorMode(e.target.value)}
-          className="block w-full rounded-lg border border-gray-300 bg-white py-2 px-3 text-sm focus:border-red-500 focus:outline-none disabled:opacity-50"
+          className="block w-full rounded-lg border border-gray-300 bg-white py-2 px-3 text-sm focus:border-red-500 focus:outline-hidden disabled:opacity-50"
         >
           {errorModes.map((mode) => (
             <option key={mode.value} value={mode.value}>

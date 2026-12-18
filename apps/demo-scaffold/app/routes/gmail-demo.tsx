@@ -191,7 +191,7 @@ export default function GmailDemo() {
     <div className="p-6 max-w-7xl mx-auto space-y-6 animate-fade-in">
       {/* Alert if not running */}
       {!twinRunning && !status?.realGmailConfigured && (
-        <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm transition-all duration-300">
+        <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs transition-all duration-300">
           <div className="flex items-start md:items-center gap-3">
             <span
               role="img"
@@ -229,7 +229,7 @@ export default function GmailDemo() {
               }
             }}
             disabled={startingTwin}
-            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-semibold disabled:opacity-50 transition duration-150 ease-in-out text-sm whitespace-nowrap shadow-sm"
+            className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-semibold disabled:opacity-50 transition duration-150 ease-in-out text-sm whitespace-nowrap shadow-xs"
           >
             {startingTwin ? 'Booting...' : 'Boot Environment'}
           </button>
@@ -237,7 +237,7 @@ export default function GmailDemo() {
       )}
 
       {!twinRunning && status?.realGmailConfigured && (
-        <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm transition-all duration-300">
+        <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs transition-all duration-300">
           <div className="flex items-start md:items-center gap-3">
             <span role="img" aria-label="Info" className="text-2xl">
               ℹ️
@@ -269,7 +269,7 @@ export default function GmailDemo() {
               }
             }}
             disabled={startingTwin}
-            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold disabled:opacity-50 transition duration-150 ease-in-out text-sm whitespace-nowrap shadow-sm"
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-semibold disabled:opacity-50 transition duration-150 ease-in-out text-sm whitespace-nowrap shadow-xs"
           >
             {startingTwin ? 'Booting...' : 'Boot Environment'}
           </button>
@@ -290,7 +290,7 @@ export default function GmailDemo() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
         {/* Inbox Intercepted List */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="border border-gray-200 rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow duration-200 p-6 space-y-4">
+          <div className="border border-gray-200 rounded-xl bg-white shadow-xs hover:shadow-md transition-shadow duration-200 p-6 space-y-4">
             <div className="flex flex-col sm:flex-row justify-between sm:items-center border-b pb-3 gap-3">
               <div>
                 <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
@@ -400,7 +400,7 @@ export default function GmailDemo() {
           <TwinStatus />
 
           {/* Test Form */}
-          <div className="border border-gray-200 rounded-xl bg-white shadow-sm p-6 space-y-4 hover:shadow-md transition-shadow duration-200">
+          <div className="border border-gray-200 rounded-xl bg-white shadow-xs p-6 space-y-4 hover:shadow-md transition-shadow duration-200">
             <h3 className="font-bold text-gray-900 border-b pb-2 text-md flex items-center gap-2">
               <span>✉️ Send Outbound Mail</span>
             </h3>
@@ -413,7 +413,7 @@ export default function GmailDemo() {
                   type="email"
                   value={emailTo}
                   onChange={(e) => setEmailTo(e.target.value)}
-                  className="w-full mt-1 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-150 focus:border-blue-500 focus:outline-none transition duration-150"
+                  className="w-full mt-1 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-150 focus:border-blue-500 focus:outline-hidden transition duration-150"
                   required
                 />
               </div>
@@ -425,7 +425,7 @@ export default function GmailDemo() {
                   type="text"
                   value={emailSubject}
                   onChange={(e) => setEmailSubject(e.target.value)}
-                  className="w-full mt-1 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-150 focus:border-blue-500 focus:outline-none transition duration-150"
+                  className="w-full mt-1 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-150 focus:border-blue-500 focus:outline-hidden transition duration-150"
                   required
                 />
               </div>
@@ -437,14 +437,14 @@ export default function GmailDemo() {
                   rows={3}
                   value={emailBody}
                   onChange={(e) => setEmailBody(e.target.value)}
-                  className="w-full mt-1 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-150 focus:border-blue-500 focus:outline-none font-sans transition duration-150"
+                  className="w-full mt-1 border border-gray-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-150 focus:border-blue-500 focus:outline-hidden font-sans transition duration-150"
                   required
                 />
               </div>
               <button
                 type="submit"
                 disabled={buttonDisabled}
-                className={`w-full py-2.5 text-white font-semibold rounded-lg text-sm disabled:opacity-50 transition duration-150 shadow-sm flex items-center justify-center gap-2 ${buttonColorClass}`}
+                className={`w-full py-2.5 text-white font-semibold rounded-lg text-sm disabled:opacity-50 transition duration-150 shadow-xs flex items-center justify-center gap-2 ${buttonColorClass}`}
               >
                 {sendingEmail ? (
                   <>
@@ -462,7 +462,7 @@ export default function GmailDemo() {
           </div>
 
           {/* Fault Simulation */}
-          <div className="border border-gray-200 rounded-xl bg-white shadow-sm p-6 space-y-4 hover:shadow-md transition-shadow duration-200">
+          <div className="border border-gray-200 rounded-xl bg-white shadow-xs p-6 space-y-4 hover:shadow-md transition-shadow duration-200">
             <h3 className="font-bold text-gray-900 border-b pb-2 text-md flex items-center gap-2">
               <span>⚡ Fault Injection Simulation</span>
             </h3>
@@ -477,7 +477,7 @@ export default function GmailDemo() {
                 disabled={!twinRunning}
                 className={`py-2.5 px-2 rounded-lg transition-all duration-200 border ${
                   errorMode === 'none'
-                    ? 'bg-green-50 border-green-500 text-green-800 shadow-sm font-bold'
+                    ? 'bg-green-50 border-green-500 text-green-800 shadow-xs font-bold'
                     : 'bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300'
                 }`}
               >
@@ -489,7 +489,7 @@ export default function GmailDemo() {
                 disabled={!twinRunning}
                 className={`py-2.5 px-2 rounded-lg transition-all duration-200 border ${
                   errorMode === 'bad-request'
-                    ? 'bg-yellow-50 border-yellow-450 text-yellow-800 shadow-sm font-bold'
+                    ? 'bg-yellow-50 border-yellow-450 text-yellow-800 shadow-xs font-bold'
                     : 'bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300'
                 }`}
               >
@@ -501,7 +501,7 @@ export default function GmailDemo() {
                 disabled={!twinRunning}
                 className={`py-2.5 px-2 rounded-lg transition-all duration-200 border ${
                   errorMode === 'auth-error'
-                    ? 'bg-red-50 border-red-405 text-red-800 shadow-sm font-bold'
+                    ? 'bg-red-50 border-red-405 text-red-800 shadow-xs font-bold'
                     : 'bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300'
                 }`}
               >
@@ -513,7 +513,7 @@ export default function GmailDemo() {
                 disabled={!twinRunning}
                 className={`py-2.5 px-2 rounded-lg transition-all duration-200 border ${
                   errorMode === 'rate-limit'
-                    ? 'bg-purple-50 border-purple-400 text-purple-800 shadow-sm font-bold'
+                    ? 'bg-purple-50 border-purple-400 text-purple-800 shadow-xs font-bold'
                     : 'bg-gray-50 border-gray-200 hover:bg-gray-100 hover:border-gray-300'
                 }`}
               >

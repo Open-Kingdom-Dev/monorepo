@@ -13,7 +13,7 @@ export function YoutubeSearchResults({
   onPlayVideo,
 }: YoutubeSearchResultsProps) {
   return (
-    <div className="border rounded-xl bg-white shadow-sm p-6 space-y-4">
+    <div className="border rounded-xl bg-white shadow-xs p-6 space-y-4">
       <h2 className="text-xl font-bold text-gray-900 border-b pb-3">
         Search Results
       </h2>
@@ -36,7 +36,7 @@ export function YoutubeSearchResults({
                   : 'border-gray-200'
               }`}
             >
-              <div className="relative aspect-video bg-black flex-shrink-0">
+              <div className="relative aspect-video bg-black shrink-0">
                 <img
                   src={item.snippet.thumbnails.medium.url}
                   alt={item.snippet.title}

@@ -37,7 +37,11 @@ const mockSetMode = jest.fn((newMode: string) => {
 });
 jest.mock('@open-kingdom/shared-frontend-ui-theme', () => ({
   __esModule: true,
-  useColorMode: () => ({ mode: mockColorMode, setMode: mockSetMode }),
+  useColorMode: () => ({
+    mode: mockColorMode,
+    resolvedMode: mockColorMode,
+    setMode: mockSetMode,
+  }),
   cn: (...args: string[]) => args.join(' '),
 }));
 

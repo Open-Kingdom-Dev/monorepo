@@ -52,7 +52,7 @@ export const GoogleAuthTokenInspector: React.FC<
   };
 
   return (
-    <div className="rounded-xl border border-border bg-card p-6 shadow-sm space-y-5">
+    <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-5">
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-2">
           <Lock className="h-5 w-5 text-blue-500" />
@@ -62,7 +62,7 @@ export const GoogleAuthTokenInspector: React.FC<
         </div>
         <button
           onClick={() => setShowTokens(!showTokens)}
-          className="flex items-center gap-1.5 rounded-lg border border-input bg-background px-3 py-1 text-xs font-semibold text-foreground shadow-sm hover:bg-accent"
+          className="flex items-center gap-1.5 rounded-lg border border-input bg-background px-3 py-1 text-xs font-semibold text-foreground shadow-xs hover:bg-accent"
         >
           {showTokens ? (
             <EyeOff className="h-3.5 w-3.5" />

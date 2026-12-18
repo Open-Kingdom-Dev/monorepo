@@ -50,7 +50,7 @@ export function HeaderCell<T>({ header, enableResizing }: Props<T>) {
           type="button"
           onClick={column.getToggleSortingHandler()}
           className={cn(
-            'inline-flex items-center gap-1 rounded-sm px-1 py-0.5 text-left font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+            'inline-flex items-center gap-1 rounded-sm px-1 py-0.5 text-left font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
             align === 'right' && 'ml-auto',
             align === 'center' && 'mx-auto'
           )}

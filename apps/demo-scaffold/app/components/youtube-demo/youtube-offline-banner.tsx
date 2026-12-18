@@ -12,7 +12,7 @@ export function YoutubeOfflineBanner({
   if (activeTwin) return null;
 
   return (
-    <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-center justify-between gap-4 shadow-sm transition-all duration-300">
+    <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-center justify-between gap-4 shadow-xs transition-all duration-300">
       <div className="flex items-center gap-3">
         <span role="img" aria-label="Warning" className="text-2xl">
           ⚠️

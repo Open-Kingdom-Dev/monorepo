@@ -143,7 +143,7 @@ export function NotificationToast({
       aria-live="assertive"
     >
       <div className="flex items-start gap-3">
-        <div className="flex-shrink-0 mt-0.5">{getIcon(notification.type)}</div>
+        <div className="shrink-0 mt-0.5">{getIcon(notification.type)}</div>
         <div className="flex-1 min-w-0">
           <h4
             className={`text-sm font-semibold ${getNotificationTextStyles(
@@ -165,7 +165,7 @@ export function NotificationToast({
         <button
           data-testid="dismiss-button"
           onClick={handleDismiss}
-          className="flex-shrink-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
+          className="shrink-0 p-1 text-muted-foreground hover:text-foreground transition-colors"
           aria-label="Dismiss notification"
         >
           <svg

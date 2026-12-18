@@ -1,0 +1,2 @@
+@import 'tailwindcss' source('./src');
+@import '@open-kingdom/shared-frontend-ui-theme/styles.css';

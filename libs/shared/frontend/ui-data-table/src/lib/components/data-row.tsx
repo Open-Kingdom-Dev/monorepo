@@ -32,7 +32,7 @@ export function DataRow<T>({ row, onClick, rowHeight }: Props<T>) {
       onKeyDown={interactive ? handleKeyDown : undefined}
       className={cn(
         interactive &&
-          'cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
+          'cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset'
       )}
       style={height ? { height } : undefined}
     >

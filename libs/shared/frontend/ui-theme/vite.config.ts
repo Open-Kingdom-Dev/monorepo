@@ -2,7 +2,6 @@
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 import * as path from 'path';
-import { copyFileSync, mkdirSync } from 'fs';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
@@ -12,22 +11,6 @@ export default defineConfig(() => ({
       entryRoot: 'src',
       tsconfigPath: path.join(import.meta.dirname, 'tsconfig.lib.json'),
     }),
-    {
-      name: 'copy-static-assets',
-      closeBundle() {
-        copyFileSync(
-          path.join(import.meta.dirname, 'src/tailwind.config.js'),
-          path.join(import.meta.dirname, 'dist/tailwind.config.js')
-        );
-        mkdirSync(path.join(import.meta.dirname, 'dist/styles'), {
-          recursive: true,
-        });
-        copyFileSync(
-          path.join(import.meta.dirname, 'src/styles/tokens.css'),
-          path.join(import.meta.dirname, 'dist/styles/tokens.css')
-        );
-      },
-    },
   ],
   build: {
     outDir: './dist',

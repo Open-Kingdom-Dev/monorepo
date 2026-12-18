@@ -76,7 +76,7 @@ function DraggableCard({ id, children }: DraggableCardProps) {
       {...listeners}
       {...attributes}
       className={cn(
-        'cursor-grab active:cursor-grabbing rounded-md border border-border bg-card shadow-sm',
+        'cursor-grab active:cursor-grabbing rounded-md border border-border bg-card shadow-xs',
         isDragging && 'opacity-50'
       )}
       data-testid={`stage-board-card-${id}`}

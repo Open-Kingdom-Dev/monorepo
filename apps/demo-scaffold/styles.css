@@ -1,5 +1,7 @@
-@import '../../libs/shared/frontend/ui-theme/src/styles/tokens.css';
+@import 'tailwindcss' source('./app');
+@import '@open-kingdom/shared-frontend-ui-theme/styles.css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Workspace packages resolve to source rather than their published dist. */
+@source '../../libs/shared/frontend';
+@source '../../libs/demo-scaffold/frontend';
+@source '../../libs/crm/frontend';

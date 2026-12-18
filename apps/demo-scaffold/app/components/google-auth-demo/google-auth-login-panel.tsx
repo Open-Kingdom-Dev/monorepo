@@ -23,7 +23,7 @@ export const GoogleAuthLoginPanel: React.FC<GoogleAuthLoginPanelProps> = ({
   onSignOut,
 }) => {
   return (
-    <div className="rounded-xl border border-border bg-card p-6 shadow-sm space-y-6">
+    <div className="rounded-xl border border-border bg-card p-6 shadow-xs space-y-6">
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div>
           <h2 className="text-lg font-bold text-foreground">
@@ -62,7 +62,7 @@ export const GoogleAuthLoginPanel: React.FC<GoogleAuthLoginPanelProps> = ({
           <div className="flex flex-col sm:flex-row items-center gap-3 pt-1">
             <button
               onClick={onSignOut}
-              className="w-full flex items-center justify-center gap-2 rounded-lg bg-destructive/15 text-destructive border border-destructive/30 px-4 py-2.5 text-sm font-bold shadow-sm transition-all hover:bg-destructive/25 active:scale-[0.99]"
+              className="w-full flex items-center justify-center gap-2 rounded-lg bg-destructive/15 text-destructive border border-destructive/30 px-4 py-2.5 text-sm font-bold shadow-xs transition-all hover:bg-destructive/25 active:scale-[0.99]"
             >
               <LogOut className="h-4 w-4" />
               Sign Out (Clear Session)
@@ -70,7 +70,7 @@ export const GoogleAuthLoginPanel: React.FC<GoogleAuthLoginPanelProps> = ({
             <button
               onClick={onSignIn}
               disabled={!isEmulatorRunning || authenticating}
-              className="w-full flex items-center justify-center gap-2 rounded-lg border border-input bg-background text-foreground hover:bg-accent px-4 py-2.5 text-sm font-semibold shadow-sm transition-all active:scale-[0.99]"
+              className="w-full flex items-center justify-center gap-2 rounded-lg border border-input bg-background text-foreground hover:bg-accent px-4 py-2.5 text-sm font-semibold shadow-xs transition-all active:scale-[0.99]"
             >
               <RefreshCw className="h-4 w-4" />
               Switch Account

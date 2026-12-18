@@ -95,27 +95,26 @@ function NotificationStack({ notifications, onDismiss, onRemove }) {
 
 ## Type-Specific Styling
 
-| Type        | Background                             | Border                                       | Icon               |
-| ----------- | -------------------------------------- | -------------------------------------------- | ------------------ |
-| `'success'` | `bg-success-50 dark:bg-success-900/20` | `border-success-200 dark:border-success-700` | Checkmark SVG      |
-| `'warning'` | `bg-warning-50 dark:bg-warning-900/20` | `border-warning-200 dark:border-warning-700` | Triangle/alert SVG |
-| `'error'`   | `bg-error-50 dark:bg-error-900/20`     | `border-error-200 dark:border-error-700`     | Circle/X SVG       |
+| Type        | Background          | Border                  | Icon               |
+| ----------- | ------------------- | ----------------------- | ------------------ |
+| `'success'` | `bg-success/10`     | `border-success/20`     | Checkmark SVG      |
+| `'warning'` | `bg-warning/10`     | `border-warning/20`     | Triangle/alert SVG |
+| `'error'`   | `bg-destructive/10` | `border-destructive/20` | Circle/X SVG       |
 
-All color classes reference CSS variables from `@open-kingdom/shared-frontend-ui-theme`. The Tailwind config used by the consuming application must include the `ui-theme` preset so these classes are generated.
+All color classes reference CSS variables from `@open-kingdom/shared-frontend-ui-theme`. Import the shared `ui-theme/styles.css` entry point so these classes are generated.
 
 ---
 
-## Required Tailwind Configuration
+## Tailwind 4 setup
 
-```javascript
-// tailwind.config.js in the consuming app or library
-const baseConfig = require('@open-kingdom/shared-frontend-ui-theme/tailwind.config.js');
+Use Tailwind CSS 4.3+ and import the shared theme in your application's main CSS:
 
-module.exports = {
-  presets: [baseConfig],
-  content: ['./src/**/*.{ts,tsx}', '../../libs/shared/frontend/ui-notifications/src/**/*.{ts,tsx}'],
-};
+```css
+@import 'tailwindcss' source('./src');
+@import '@open-kingdom/shared-frontend-ui-theme/styles.css';
 ```
+
+The theme import registers installed frontend packages for class scanning and provides semantic tokens and animations. No Tailwind 3 preset or consumer package globs are needed. See the [theme setup and migration guide](../ui-theme/README.md) for build integration and light/dark/system initialization.
 
 ---
 

@@ -149,18 +149,16 @@ function MyComponent() {
 
 Always use semantic palette classes (`bg-primary-500`, `text-secondary-900`, `bg-success-100`, etc.) — never hardcoded hex values.
 
-### Tailwind Config Inheritance
+### Tailwind Setup (Tailwind CSS 4)
 
-All app and library Tailwind configs must extend the base config:
+There is no JavaScript preset or `tailwind.config.js`. Add `tailwindcss()` from `@tailwindcss/vite` to the Vite plugins, then import Tailwind and the shared theme in the app's main CSS (adjust `source()` to the app's source directory):
 
-```javascript
-// tailwind.config.js
-const baseConfig = require('@open-kingdom/shared-frontend-ui-theme/tailwind.config.js');
-module.exports = {
-  presets: [baseConfig],
-  content: ['./src/**/*.{ts,tsx}', ...],
-};
+```css
+@import 'tailwindcss' source('./src');
+@import '@open-kingdom/shared-frontend-ui-theme/styles.css';
 ```
+
+The theme stylesheet registers installed `@open-kingdom` packages' `dist` files as sources. Workspace libraries resolved to TypeScript source need an explicit `@source` in the app stylesheet — see `apps/demo-scaffold/styles.css` and the `ui-theme` README.
 
 ## DataGrid Component
 

@@ -30,16 +30,27 @@ export function Home() {
   const logs = useSelector(selectLogs);
   const notificationCount = useSelector(selectActiveNotificationCount);
   const dispatch = useDispatch();
-  const { mode, setMode } = useColorMode();
+  const { mode, resolvedMode, setMode } = useColorMode();
   const { data: catFact, isLoading, isFetching, refetch } = useGetFactQuery();
 
   return (
     <>
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-4xl font-bold text-primary">Hello World</h1>
-        <Button onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>
-          Toggle {mode === 'light' ? 'Dark' : 'Light'} Mode
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            onClick={() => setMode(resolvedMode === 'light' ? 'dark' : 'light')}
+          >
+            Toggle {resolvedMode === 'light' ? 'Dark' : 'Light'} Mode
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setMode('system')}
+            aria-pressed={mode === 'system'}
+          >
+            System Theme
+          </Button>
+        </div>
       </div>
 
       <Card className="mb-6">
