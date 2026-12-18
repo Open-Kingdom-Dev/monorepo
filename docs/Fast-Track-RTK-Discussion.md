@@ -1,13 +1,13 @@
 # Fast-Track Toolchain — RTK Discussion Brief
 
-> **Status:** prep for discussion (2026-11-12). Settles decision D19 in [Fast-Track-Toolchain.md](Fast-Track-Toolchain.md) before the state-management item (§6.2) is written. Record outcomes in that doc's decision log, then mark this brief resolved.
+> **Status:** resolved (discussed 2026-11-20). Outcomes are recorded in the [RTK decision log (#219)](https://github.com/Open-Kingdom-Dev/monorepo/pull/219); store composition is D25 in [Fast-Track-Toolchain.md](Fast-Track-Toolchain.md). The questions and leans below are kept as the pre-discussion record; where a decision differs from the lean, the decision log wins.
 
 ## Starting rule (D19, agreed as the baseline)
 
 | State kind                 | Where it goes                 | Examples                                            |
 | -------------------------- | ----------------------------- | --------------------------------------------------- |
 | Server data                | **RTK Query** cache           | users, records, lookups, anything from our API      |
-| Cross-cutting client state | **Redux slice**               | auth session, notifications, user preferences       |
+| Cross-cutting client state | **Redux slice**               | auth UI status, notifications, user preferences     |
 | Shareable view state       | **URL** (search params)       | filters, sort, pagination, selected tab             |
 | Local UI state             | **`useState` / `useReducer`** | open/closed, hover, wizard step, unsaved form input |
 
@@ -60,11 +60,13 @@ _Earlier lean:_ `combineSlices` with injection, so one agent could add a feature
 ### 4. Auth session in the store, given server sessions (D13)
 
 - No token in JavaScript or Redux. The session cookie is httpOnly and never visible to JS.
-- The auth slice holds the user, their permissions and the CSRF token, all from `GET /auth/me`.
-- On load: call `/auth/me` to rehydrate. A 401 clears the slice and goes to login. Drop `localStorage` persistence.
+- ~~The auth slice holds the user, their permissions and the CSRF token, all from `GET /auth/me`.~~ Superseded, see below.
+- On load: call `/auth/me` to rehydrate. A 401 goes to login. Drop `localStorage` persistence.
 - Cross-tab: logout in one tab logs out the others (`BroadcastChannel`). In or out for v1?
 
 **Lean:** as above, with cross-tab logout in v1 (it's small).
+
+**Decided (#219):** RTK Query owns `GET /auth/me`. Components read the user, permissions and CSRF token from that query; there's no copy of the account in Redux. A Redux slice may hold transient auth UI status only (e.g. "signing out"). `baseApi`'s `prepareHeaders` reads the CSRF token from the cached `/auth/me` result. Login invalidates the `/auth/me` tag so the new session's token is fetched. On 401 and logout, dispatch `baseApi.util.resetApiState()` so no account data survives the session, and broadcast logout so other tabs do the same. Cross-tab logout is in v1.
 
 ### 5. Forms
 
@@ -114,14 +116,16 @@ Proposal: use openapi-react-query (a thin wrapper over TanStack Query + `openapi
 
 ## Outcome checklist
 
-- [ ] D19 confirmed or amended
+Outcomes and reasoning are in the [RTK decision log (#219)](https://github.com/Open-Kingdom-Dev/monorepo/pull/219).
+
+- [x] D19 confirmed; "auth" narrowed to auth UI status (account data lives in RTK Query)
 - [x] Store composition approach chosen (Q1) → D25
-- [ ] Grid state + one-vs-two table libs decided (Q2) → ok-monorepo issue if the slice gets removed
-- [ ] Logger cap (Q3) → ok-monorepo issue
-- [ ] Auth store shape + cross-tab (Q4)
-- [ ] Form pattern (Q5)
-- [ ] Persistence list (Q6)
-- [ ] RTK Query conventions (Q7)
-- [ ] Realtime rule (Q8)
-- [ ] MSW yes/no (Q9)
-- [ ] Data-fetching library confirmed (Q10)
+- [x] Grid state + one-vs-two table libs decided (Q2): URL / `localStorage` / local state, table-owned Redux slice removed; TanStack Table default, AG Grid kept for richer grids → ok-monorepo issue for removing the slice
+- [x] Logger cap (Q3): latest 200 entries, unique IDs, no persistence → ok-monorepo issue
+- [x] Auth store shape + cross-tab (Q4): RTK Query owns `/auth/me`; cross-tab logout in v1
+- [x] Form pattern (Q5): React Hook Form + Zod
+- [x] Persistence list (Q6): session cookie, theme and column layouts in `localStorage`, view state in URLs; no redux-persist
+- [x] RTK Query conventions (Q7): handwritten `enhanceEndpoints` in `api-enhancements.ts`; server-confirmed by default; refetch on focus/reconnect, polling opt-in
+- [x] Realtime rule (Q8): push events update or invalidate the RTK Query cache
+- [x] MSW yes/no (Q9): deferred for v1
+- [x] Data-fetching library confirmed (Q10): RTK Query
