@@ -120,7 +120,7 @@ This is a first-class concern — flag in both directions:
 - `JwtAuthGuard` registered per-module rather than globally via `APP_GUARD`
 - A new `createApi()` instance for backend endpoints — always use `baseApi.injectEndpoints()`
 - `DatabaseSetupModule.register()` called outside the root schema module
-- Tailwind hardcoded hex values — always use semantic palette classes (`bg-primary-500`, etc.)
+- Tailwind hardcoded hex values — always use semantic token classes (`bg-primary`, `text-foreground`, etc.)
 
 ### 11. Security
 

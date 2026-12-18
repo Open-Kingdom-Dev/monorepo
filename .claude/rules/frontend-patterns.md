@@ -120,34 +120,35 @@ dispatch(
 
 ## Theming
 
-### Wrapping the App
+There is no theme provider. `ui-theme` exports `cn`, `initializeColorMode`, `useColorMode`, `getColorMode`, `getResolvedColorMode`, `setColorMode` and the `ColorMode` type (`'light' | 'dark' | 'system'`); colors come from CSS variables that the shared `styles.css` maps to Tailwind classes (see Tailwind Setup below). Light/dark mode is a `.dark` class on `<html>`, persisted in `localStorage` under `theme-mode`.
+
+### Applying the Saved Mode at Startup
 
 ```tsx
-import { ThemeProvider } from '@open-kingdom/shared-frontend-ui-theme';
+// main.tsx, before createRoot(...).render(...)
+import { initializeColorMode } from '@open-kingdom/shared-frontend-ui-theme';
 
-function Root() {
-  return (
-    <ThemeProvider>
-      <App />
-    </ThemeProvider>
-  );
-}
+initializeColorMode();
 ```
 
-### Reading Theme in Components
+It applies the saved mode, follows OS changes in `system` mode and syncs changes across tabs; its return value removes those listeners.
+
+`index.html` also carries an inline `<head>` script that adds `.dark` before first paint, to avoid a light-to-dark flash (see the `ui-theme` README).
+
+### Reading and Toggling the Mode in Components
 
 ```tsx
-import { useTheme } from '@open-kingdom/shared-frontend-ui-theme';
+import { useColorMode } from '@open-kingdom/shared-frontend-ui-theme';
 
 function MyComponent() {
-  const { mode, setMode } = useTheme();
-  return <button onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>Toggle</button>;
+  const { mode, resolvedMode, setMode } = useColorMode();
+  return <button onClick={() => setMode(resolvedMode === 'light' ? 'dark' : 'light')}>Toggle</button>;
 }
 ```
 
 ### Tailwind Color Classes
 
-Always use semantic palette classes (`bg-primary-500`, `text-secondary-900`, `bg-success-100`, etc.) — never hardcoded hex values.
+Always use semantic token classes (`bg-primary`, `text-primary-foreground`, `bg-background`, `text-muted-foreground`, `border-input`, `bg-destructive`, etc.) — never hardcoded hex values. Tokens have no numeric shades (`bg-primary-500` does not exist); use opacity modifiers like `bg-primary/50` instead. Merge conditional classes with `cn()`.
 
 ### Tailwind Setup (Tailwind CSS 4)
 
@@ -175,7 +176,7 @@ const colDefs: ColDef[] = [
 function MyTable({ rows }: { rows: User[] }) {
   const gridRef = useRef<GridApi | null>(null);
 
-  return <DataGrid ref={gridRef} columnDefs={colDefs} rowData={rows} mode="light" enableRowSelection enableStatePersistence storageKey="users-grid" />;
+  return <DataGrid ref={gridRef} columnDefs={colDefs} rowData={rows} enableRowSelection enableStatePersistence storageKey="users-grid" />;
 }
 ```
 
