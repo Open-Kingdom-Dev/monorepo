@@ -56,4 +56,4 @@ These security tradeoffs follow [OWASP session guidance](https://cheatsheetserie
 
 **Still to specify during implementation:** cookie scope, lifetime, `Secure` and appropriate `SameSite` settings, CSRF defenses, and expiry/refresh behavior. Cookie storage does not decide whether the credential is an opaque session ID or a JWT, nor whether refresh cookies are needed. It also does not make JWT revocation automatic. Non-browser clients can have a separate authentication contract without changing this browser default.
 
-The parent toolchain decision log and implementation follow-ups still need updating; this file records the agreed discussion outcomes only.
+The parent toolchain decision log is updated (D19 and D25 in [Fast-Track-Toolchain.md](Fast-Track-Toolchain.md)); implementation follow-ups are tracked there. This file records the agreed discussion outcomes only.

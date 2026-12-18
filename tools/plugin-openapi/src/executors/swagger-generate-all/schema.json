@@ -3,6 +3,12 @@
   "version": 2,
   "title": "SwaggerGenerateAll executor",
   "type": "object",
-  "properties": {},
+  "properties": {
+    "outputRoot": {
+      "type": "string",
+      "description": "Path relative to the workspace root for schemas and generated clients.",
+      "default": "libs/shared/frontend/data-access-api-client/src/lib"
+    }
+  },
   "required": []
 }

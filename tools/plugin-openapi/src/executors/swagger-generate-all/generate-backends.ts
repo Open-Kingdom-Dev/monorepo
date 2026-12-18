@@ -1,9 +1,15 @@
 import 'reflect-metadata';
 import { join } from 'path';
-import { pathToFileURL } from 'node:url';
 import { readdirSync, existsSync, readFileSync } from 'fs';
 import { DocumentBuilder } from '@nestjs/swagger';
+import { createJiti } from 'jiti';
 import { generateOpenApi } from './openapi-generator';
+import type { OpenApiGeneratorOptions } from './openapi-generator';
+import { DEFAULT_OUTPUT_ROOT } from '../output-root';
+
+interface BackendModule {
+  AppModule: OpenApiGeneratorOptions['appModule'];
+}
 
 interface OpenApiConfig {
   enabled?: boolean;
@@ -17,8 +23,6 @@ interface Backend {
   openApiConfig?: OpenApiConfig;
 }
 
-const workspaceRoot = process.argv[2] || process.cwd();
-
 function nameToSlug(name: string): string {
   return (name.startsWith('@') ? name.split('/').pop() ?? name : name)
     .toLowerCase()
@@ -26,7 +30,7 @@ function nameToSlug(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-function findBackends(): Backend[] {
+function findBackends(workspaceRoot: string): Backend[] {
   const backends: Backend[] = [];
   const appsDir = join(workspaceRoot, 'apps');
 
@@ -79,8 +83,13 @@ function findBackends(): Backend[] {
   return backends;
 }
 
-async function generateAllBackends() {
-  const backends = findBackends();
+export async function generateAllBackends(
+  workspaceRoot: string,
+  outputRoot = DEFAULT_OUTPUT_ROOT
+) {
+  const backends = findBackends(workspaceRoot);
+  const loader = createJiti(join(workspaceRoot, 'package.json'));
+  let hasErrors = false;
 
   if (backends.length === 0) {
     console.log('No backends found');
@@ -94,20 +103,22 @@ async function generateAllBackends() {
       console.log(` Generating ${backend.name}...`);
 
       const distPath = join(backend.root, 'dist/app/app.module');
-      const srcPath = join(backend.root, 'src/app/app.module');
+      const srcPath = join(backend.root, 'src/app/app.module.ts');
+      const modulePath = existsSync(srcPath) ? srcPath : distPath;
 
-      let mod;
-      try {
-        mod = await import(pathToFileURL(distPath).href);
-      } catch {
-        mod = await import(pathToFileURL(srcPath).href);
+      if (modulePath === distPath) {
+        console.warn(
+          `Source module not found at ${srcPath}; using dist. Rebuild the backend to reflect changes.`
+        );
       }
+      console.log(` Loading AppModule from ${modulePath}`);
+      const mod = await loader.import<BackendModule>(modulePath);
 
       if (!mod?.AppModule) {
         throw new Error('AppModule not found');
       }
 
-      // Import swagger config from the standard location: {backend}/src/lib/swagger.config.ts
+      // Import swagger config from {backend}/src/config/swagger.config.ts.
       let globalPrefix = 'api';
       let createSwaggerConfig: () => DocumentBuilder;
 
@@ -116,9 +127,10 @@ async function generateAllBackends() {
           backend.root,
           'src/config/swagger.config'
         );
-        const swaggerModule = await import(
-          pathToFileURL(swaggerConfigPath).href
-        );
+        const swaggerModule = await loader.import<{
+          globalPrefix?: string;
+          createSwaggerConfig?: () => DocumentBuilder;
+        }>(swaggerConfigPath);
 
         if (swaggerModule.globalPrefix && swaggerModule.createSwaggerConfig) {
           globalPrefix = swaggerModule.globalPrefix || 'api';
@@ -148,12 +160,8 @@ async function generateAllBackends() {
         backend.name || backend.root.split('/').pop() || 'backend'
       );
 
-      // Write openapi.json to data-access-api-client/src/lib/{backend-slug}/openapi.json
-      const apiClientLibDir = join(
-        workspaceRoot,
-        'libs/shared/frontend/data-access-api-client/src/lib',
-        backendSlug
-      );
+      // Write each schema alongside its generated client.
+      const apiClientLibDir = join(workspaceRoot, outputRoot, backendSlug);
       const outputPath = join(apiClientLibDir, 'openapi.json');
 
       await generateOpenApi({
@@ -163,16 +171,12 @@ async function generateAllBackends() {
         outputPath,
       });
     } catch (error) {
+      hasErrors = true;
       console.error(`✗ Error generating ${backend.name}:`);
       console.error(error instanceof Error ? error.message : String(error));
       console.log('');
     }
   }
+  if (hasErrors)
+    throw new Error('OpenAPI generation failed for one or more backends');
 }
-
-generateAllBackends()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error('Error:', error);
-    process.exit(1);
-  });
