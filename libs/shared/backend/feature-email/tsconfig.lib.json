@@ -26,6 +26,9 @@
     },
     {
       "path": "../integration-test-doubles/tsconfig.lib.json"
+    },
+    {
+      "path": "../util-rbac/tsconfig.lib.json"
     }
   ],
   "exclude": [
