@@ -56,7 +56,7 @@ monorepo/
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | `@open-kingdom/shared-backend-data-access-database-setup` | `DatabaseSetupModule`                                                                                     | Drizzle + SQLite DI setup             |
 | `@open-kingdom/shared-backend-data-access-users`          | `UsersService`, `users` schema                                                                            | User persistence + bcrypt             |
-| `@open-kingdom/shared-backend-feature-authentication`     | `OpenKingdomFeatureBackendAuthModule`, `JwtAuthGuard`, `@Public()`                                        | JWT auth + login endpoint             |
+| `@open-kingdom/shared-backend-feature-authentication`     | `OpenKingdomFeatureBackendAuthModule`, `JwtAuthGuard`                                                     | JWT auth + login endpoint             |
 | `@open-kingdom/shared-backend-feature-email`              | `EmailModule`, `EmailService`                                                                             | Email via Gmail provider              |
 | `@open-kingdom/shared-backend-feature-user-management`    | `FeatureUserManagementModule`, `UserManagementService`, `InvitationsService`                              | User + invitation CRUD                |
 | `@open-kingdom/shared-backend-feature-gcp-resources`      | `FeatureGcpResourcesModule`                                                                               | GCP project listing                   |
@@ -104,7 +104,11 @@ monorepo/
     FeatureGcpResourcesModule,
   ],
   providers: [
-    { provide: APP_GUARD, useClass: JwtAuthGuard },  // global JWT protection
+    // Order matters: JwtAuthGuard loads req.user, PermissionGuard then applies
+    // each route's access rule and denies routes that declare none.
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: PermissionGuard },
+    { provide: ROLE_RESOLVER, useExisting: UserRolesService },
   ],
 })
 export class AppModule {}
