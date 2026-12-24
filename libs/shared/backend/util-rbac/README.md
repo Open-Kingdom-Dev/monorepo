@@ -70,9 +70,9 @@ A rule on a method replaces the controller's rule for that method.
 
 ### Deny by default
 
-`PermissionGuard` returns 403 for a route with no access rule, or with more than one at the same level, even for an admin. A forgotten decorator closes the route instead of opening it to every account.
+`PermissionGuard` returns 403 for a route with no access rule, or with more than one at the same level, even for an admin. A forgotten decorator closes the route instead of opening it to every account. Visitors without a token get 401 from `JwtAuthGuard` first.
 
-`@Public()` also tells `JwtAuthGuard` to skip the token check.
+`JwtAuthGuard` resolves rules the same way, so it skips the token check only when the route's effective rule is `@Public()`. A public controller can therefore hold an `@Authenticated()` or `@RequirePermission()` route.
 
 ### Checking every route in a test
 
@@ -96,6 +96,6 @@ it('every route declares an access rule', async () => {
 });
 ```
 
-A failure lists each route, for example `POST /email/send (EmailController.sendEmail): missing`. See `apps/demo-scaffold-backend/src/app/route-access.spec.ts`.
+A failure lists each route, for example `POST /email/send (EmailController.sendEmail): missing`. Routes inherited from base controllers are included; paths are shown as declared, without the global prefix. See `apps/demo-scaffold-backend/src/app/route-access.spec.ts`.
 
 Permissions are checked against the database on every request via `ROLE_RESOLVER.findPermissions(userId)` — not from the JWT.

@@ -48,40 +48,41 @@ describe('checking permissions', () => {
     };
   }
 
-  function markRoute(
-    opts: {
-      isPublic?: boolean;
-      authenticated?: boolean;
-      permission?: string;
-    },
-    level: 'handler' | 'controller' = 'handler'
-  ) {
+  type Rules = {
+    isPublic?: boolean;
+    authenticated?: boolean;
+    permission?: string;
+  };
+
+  function decoratorsFor(rules: Rules): Decorate[] {
     const decorators: Decorate[] = [];
-    if (opts.isPublic) decorators.push(Public() as Decorate);
-    if (opts.authenticated) decorators.push(Authenticated() as Decorate);
-    if (opts.permission) {
-      const [resource, action] = opts.permission.split(':');
+    if (rules.isPublic) decorators.push(Public() as Decorate);
+    if (rules.authenticated) decorators.push(Authenticated() as Decorate);
+    if (rules.permission) {
+      const [resource, action] = rules.permission.split(':');
       decorators.push(RequirePermission(resource, action) as Decorate);
     }
+    return decorators;
+  }
 
+  /** Builds a route with the given rules on its handler and its controller. */
+  function markRoute(onHandler: Rules, onController: Rules = {}) {
     class Controller {
       handle() {
         return;
       }
     }
-    const handler = Controller.prototype.handle;
-    for (const decorate of decorators) {
-      if (level === 'controller') {
-        decorate(Controller);
-      } else {
-        const descriptor = Object.getOwnPropertyDescriptor(
-          Controller.prototype,
-          'handle'
-        ) as PropertyDescriptor;
-        decorate(Controller.prototype, 'handle', descriptor);
-      }
+    const descriptor = Object.getOwnPropertyDescriptor(
+      Controller.prototype,
+      'handle'
+    ) as PropertyDescriptor;
+    for (const decorate of decoratorsFor(onHandler)) {
+      decorate(Controller.prototype, 'handle', descriptor);
     }
-    route = { handler, controller: Controller };
+    for (const decorate of decoratorsFor(onController)) {
+      decorate(Controller);
+    }
+    route = { handler: Controller.prototype.handle, controller: Controller };
   }
 
   describe('allowing access', () => {
@@ -161,7 +162,7 @@ describe('checking permissions', () => {
       expect(mockRoleResolver.findPermissions).not.toHaveBeenCalled();
     });
 
-    it('turns away a visitor from a route with no access rule', async () => {
+    it('turns away a visitor from a route with no access rule (JwtAuthGuard answers 401 first in the full stack)', async () => {
       markRoute({});
       const { context } = simulateRequest(undefined);
 
@@ -182,7 +183,7 @@ describe('checking permissions', () => {
 
   describe('reading access rules from the controller', () => {
     it('applies a permission declared on the controller to its routes', async () => {
-      markRoute({ permission: 'users:read' }, 'controller');
+      markRoute({}, { permission: 'users:read' });
       mockRoleResolver.findPermissions.mockResolvedValue([]);
       const { context } = simulateRequest({ id: 1 });
 
@@ -192,23 +193,21 @@ describe('checking permissions', () => {
     });
 
     it('lets a rule on the route replace the one on the controller', async () => {
-      markRoute({ permission: 'users:read' }, 'controller');
-      const handlerDescriptor = Object.getOwnPropertyDescriptor(
-        route.controller.prototype,
-        'handle'
-      ) as PropertyDescriptor;
-      (Public() as Decorate)(
-        route.controller.prototype as object,
-        'handle',
-        handlerDescriptor
-      );
+      markRoute({ isPublic: true }, { permission: 'users:read' });
       const { context } = simulateRequest(undefined);
 
       await expect(guard.canActivate(context)).resolves.toBe(true);
     });
 
+    it('lets a signed-in user reach an authenticated route on a public controller', async () => {
+      markRoute({ authenticated: true }, { isPublic: true });
+      const { context } = simulateRequest({ id: 1 });
+
+      await expect(guard.canActivate(context)).resolves.toBe(true);
+    });
+
     it('requires a signed-in user for a route marked as authenticated', async () => {
-      markRoute({ authenticated: true }, 'controller');
+      markRoute({}, { authenticated: true });
       const { context } = simulateRequest(undefined);
 
       await expect(guard.canActivate(context)).rejects.toThrow(
