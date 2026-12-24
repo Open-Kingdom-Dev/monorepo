@@ -1,5 +1,11 @@
 import { Controller, Post, Body } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBody, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiTags,
+  ApiOperation,
+  ApiBody,
+  ApiResponse,
+} from '@nestjs/swagger';
 import { Authenticated } from '@open-kingdom/shared-backend-util-rbac';
 import { EmailService } from './email.service.js';
 import { SendEmailDto, SendEmailResponseDto } from './email.dto.js';
@@ -33,6 +39,7 @@ export class EmailController {
     description: 'Email sent successfully',
     type: SendEmailResponseDto,
   })
+  @ApiBearerAuth('JWT-auth')
   @Authenticated()
   @Post('send')
   /* c8 ignore next */
