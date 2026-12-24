@@ -1,7 +1,7 @@
 import { ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
-import { IS_PUBLIC_KEY } from '@open-kingdom/shared-backend-util-rbac';
+import { resolveAccessRule } from '@open-kingdom/shared-backend-util-rbac';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
@@ -10,12 +10,15 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
   }
 
   override canActivate(context: ExecutionContext) {
-    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+    // Same rule resolution as PermissionGuard, so a method rule overrides a
+    // class-level @Public() here too.
+    const rule = resolveAccessRule(
+      this.reflector,
       context.getHandler(),
-      context.getClass(),
-    ]);
+      context.getClass()
+    );
 
-    if (isPublic) {
+    if (rule.kind === 'public') {
       return true;
     }
 
