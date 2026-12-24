@@ -5,14 +5,36 @@ import { DiscoveryService, ModulesContainer, Reflector } from '@nestjs/core';
 
 import { resolveAccessRule } from './access-rule.js';
 
-function joinPaths(controllerPath: unknown, handlerPath: unknown): string {
-  const first = (value: unknown) =>
-    String(Array.isArray(value) ? value[0] ?? '' : value ?? '');
-  const joined = [first(controllerPath), first(handlerPath)]
+function asList(value: unknown): string[] {
+  if (value === undefined) return [''];
+  return (Array.isArray(value) ? value : [value]).map(String);
+}
+
+function joinPaths(controllerPath: string, handlerPath: string): string {
+  const joined = [controllerPath, handlerPath]
     .map((part) => part.replace(/^\/+|\/+$/g, ''))
     .filter(Boolean)
     .join('/');
   return `/${joined}`;
+}
+
+/** Methods on the class and its base classes, without invoking getters. */
+function* ownAndInheritedMethods(
+  controller: Type
+): Generator<[string, (...args: unknown[]) => unknown]> {
+  const seen = new Set<string>();
+  for (
+    let proto = controller.prototype;
+    proto && proto !== Object.prototype;
+    proto = Object.getPrototypeOf(proto)
+  ) {
+    for (const name of Object.getOwnPropertyNames(proto)) {
+      if (name === 'constructor' || seen.has(name)) continue;
+      seen.add(name);
+      const { value } = Object.getOwnPropertyDescriptor(proto, name) ?? {};
+      if (typeof value === 'function') yield [name, value];
+    }
+  }
 }
 
 /**
@@ -28,6 +50,8 @@ function joinPaths(controllerPath: unknown, handlerPath: unknown): string {
  * ```
  *
  * Entries read like `POST /email/send (EmailController.sendEmail): missing`.
+ * Paths are as declared on the controllers; a global prefix or URI version is
+ * not included.
  */
 export function findRoutesWithoutAccessRule(
   app: INestApplicationContext
@@ -40,25 +64,25 @@ export function findRoutesWithoutAccessRule(
     const controller = wrapper.metatype as Type | null;
     if (!controller) continue;
 
-    const controllerPath = Reflect.getMetadata(PATH_METADATA, controller);
-    const prototype = controller.prototype;
+    const controllerPaths = asList(reflector.get(PATH_METADATA, controller));
 
-    for (const name of Object.getOwnPropertyNames(prototype)) {
-      const handler = prototype[name];
-      if (name === 'constructor' || typeof handler !== 'function') continue;
-
-      const handlerPath = Reflect.getMetadata(PATH_METADATA, handler);
+    for (const [name, handler] of ownAndInheritedMethods(controller)) {
+      const handlerPath = reflector.get(PATH_METADATA, handler);
       if (handlerPath === undefined) continue; // not a route
 
       const rule = resolveAccessRule(reflector, handler, controller);
       if (rule.kind !== 'missing' && rule.kind !== 'conflicting') continue;
 
       const method: RequestMethod =
-        Reflect.getMetadata(METHOD_METADATA, handler) ?? RequestMethod.GET;
-      problems.add(
-        `${RequestMethod[method]} ${joinPaths(controllerPath, handlerPath)} ` +
-          `(${controller.name}.${name}): ${rule.kind}`
-      );
+        reflector.get(METHOD_METADATA, handler) ?? RequestMethod.GET;
+      for (const controllerPath of controllerPaths) {
+        for (const path of asList(handlerPath)) {
+          problems.add(
+            `${RequestMethod[method]} ${joinPaths(controllerPath, path)} ` +
+              `(${controller.name}.${name}): ${rule.kind}`
+          );
+        }
+      }
     }
   }
 

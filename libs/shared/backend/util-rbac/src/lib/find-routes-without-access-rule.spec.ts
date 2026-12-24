@@ -106,4 +106,62 @@ describe('finding routes without an access rule', () => {
       'GET /things (ThingsController.list): conflicting',
     ]);
   });
+
+  it('checks routes inherited from a base controller', async () => {
+    class CrudController {
+      @Get()
+      list() {
+        return [];
+      }
+    }
+
+    @Controller('things')
+    class ThingsController extends CrudController {
+      @RequirePermission('things', 'delete')
+      @Delete(':id')
+      remove() {
+        return;
+      }
+    }
+
+    await expect(auditControllers(ThingsController)).resolves.toEqual([
+      'GET /things (ThingsController.list): missing',
+    ]);
+  });
+
+  it('names each path of a route that answers on several', async () => {
+    @Controller()
+    class TokenController {
+      @Post(['/token', '/oauth2/token'])
+      token() {
+        return;
+      }
+    }
+
+    await expect(auditControllers(TokenController)).resolves.toEqual([
+      'POST /oauth2/token (TokenController.token): missing',
+      'POST /token (TokenController.token): missing',
+    ]);
+  });
+
+  it('does not run getters on the controller', async () => {
+    const getter = jest.fn();
+
+    @Controller('things')
+    class ThingsController {
+      get computed() {
+        getter();
+        return 1;
+      }
+
+      @Public()
+      @Get()
+      list() {
+        return [];
+      }
+    }
+
+    await expect(auditControllers(ThingsController)).resolves.toEqual([]);
+    expect(getter).not.toHaveBeenCalled();
+  });
 });
