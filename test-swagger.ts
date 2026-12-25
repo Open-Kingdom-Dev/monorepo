@@ -12,17 +12,7 @@ async function test() {
     .setDescription('API support for the demo scaffold application')
     .setVersion('1.0')
     .addTag('demo-scaffold')
-    .addBearerAuth(
-      {
-        type: 'http',
-        scheme: 'bearer',
-        bearerFormat: 'JWT',
-        name: 'JWT',
-        description: 'Enter JWT token',
-        in: 'header',
-      },
-      'JWT-auth'
-    )
+    .addCookieAuth('ok_session')
     .build();
   try {
     console.log('Generating Swagger document...');

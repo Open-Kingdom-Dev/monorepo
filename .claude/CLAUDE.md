@@ -21,21 +21,21 @@ monorepo/
 
 ## Tech Stack
 
-| Layer              | Technology                                            |
-| ------------------ | ----------------------------------------------------- |
-| Backend framework  | NestJS 11                                             |
-| Database           | SQLite via Drizzle ORM + better-sqlite3               |
-| Auth               | Passport.js + JWT (`@nestjs/passport`, `@nestjs/jwt`) |
-| Frontend framework | React 19                                              |
-| State management   | Redux Toolkit + RTK Query                             |
-| Build system       | Nx 22 (monorepo orchestration)                        |
-| Frontend build     | Vite                                                  |
-| Styling            | Tailwind CSS                                          |
-| Data grid          | AG Grid Community                                     |
-| Testing (backend)  | Jest                                                  |
-| Testing (frontend) | Vitest                                                |
-| E2E testing        | Playwright                                            |
-| API codegen        | OpenAPI → RTK Query (custom Nx plugin)                |
+| Layer              | Technology                                               |
+| ------------------ | -------------------------------------------------------- |
+| Backend framework  | NestJS 11                                                |
+| Database           | SQLite via Drizzle ORM + better-sqlite3                  |
+| Auth               | Server sessions (httpOnly cookie); Passport.js for login |
+| Frontend framework | React 19                                                 |
+| State management   | Redux Toolkit + RTK Query                                |
+| Build system       | Nx 22 (monorepo orchestration)                           |
+| Frontend build     | Vite                                                     |
+| Styling            | Tailwind CSS                                             |
+| Data grid          | AG Grid Community                                        |
+| Testing (backend)  | Jest                                                     |
+| Testing (frontend) | Vitest                                                   |
+| E2E testing        | Playwright                                               |
+| API codegen        | OpenAPI → RTK Query (custom Nx plugin)                   |
 
 ## Package Naming Convention
 
@@ -56,7 +56,7 @@ monorepo/
 | --------------------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------- |
 | `@open-kingdom/shared-backend-data-access-database-setup` | `DatabaseSetupModule`                                                        | Drizzle + SQLite DI setup             |
 | `@open-kingdom/shared-backend-data-access-users`          | `UsersService`, `users` schema                                               | User persistence + bcrypt             |
-| `@open-kingdom/shared-backend-feature-authentication`     | `OpenKingdomFeatureBackendAuthModule`, `JwtAuthGuard`, `@Public()`           | JWT auth + login endpoint             |
+| `@open-kingdom/shared-backend-feature-authentication`     | `OpenKingdomFeatureBackendAuthModule`, `SessionAuthGuard`, `@Public()`       | Session auth, login, `/auth/me`       |
 | `@open-kingdom/shared-backend-feature-email`              | `EmailModule`, `EmailService`                                                | Email via Gmail provider              |
 | `@open-kingdom/shared-backend-feature-user-management`    | `FeatureUserManagementModule`, `UserManagementService`, `InvitationsService` | User + invitation CRUD                |
 | `@open-kingdom/shared-backend-feature-gcp-resources`      | `FeatureGcpResourcesModule`                                                  | GCP project listing                   |
@@ -65,17 +65,17 @@ monorepo/
 
 ### Frontend (React + Redux)
 
-| Package                                                   | Key Exports                                           | Purpose                          |
-| --------------------------------------------------------- | ----------------------------------------------------- | -------------------------------- |
-| `@open-kingdom/shared-frontend-data-access-api-client`    | `baseApi`, `apiReducer`, `apiMiddleware`, `authSlice` | RTK Query base + JWT auth state  |
-| `@open-kingdom/shared-frontend-data-access-logger`        | `loggerSlice`, `logInfo/Warn/Error`, middleware       | Client log state + middleware    |
-| `@open-kingdom/shared-frontend-data-access-notifications` | `notificationReducer`, `addNotification`              | Notification state               |
-| `@open-kingdom/shared-frontend-data-access-external-api`  | `catFactsApiReducer`                                  | External API integration pattern |
-| `@open-kingdom/shared-frontend-feature-notifications`     | `NotificationToastContainer`                          | Toast UI                         |
-| `@open-kingdom/shared-frontend-feature-error-autologger`  | `createReduxRTKErrorMiddleware`                       | Auto error capture               |
-| `@open-kingdom/shared-frontend-feature-user-management`   | User management UI components                         | Admin user/invite UI             |
-| `@open-kingdom/shared-frontend-ui-datagrid`               | `DataGrid`                                            | AG Grid wrapper                  |
-| `@open-kingdom/shared-frontend-ui-theme`                  | `initializeColorMode`, `useColorMode`, `cn`           | Design tokens + dark mode        |
+| Package                                                   | Key Exports                                     | Purpose                          |
+| --------------------------------------------------------- | ----------------------------------------------- | -------------------------------- |
+| `@open-kingdom/shared-frontend-data-access-api-client`    | `baseApi`, `apiReducer`, `apiMiddleware`        | RTK Query base + generated hooks |
+| `@open-kingdom/shared-frontend-data-access-logger`        | `loggerSlice`, `logInfo/Warn/Error`, middleware | Client log state + middleware    |
+| `@open-kingdom/shared-frontend-data-access-notifications` | `notificationReducer`, `addNotification`        | Notification state               |
+| `@open-kingdom/shared-frontend-data-access-external-api`  | `catFactsApiReducer`                            | External API integration pattern |
+| `@open-kingdom/shared-frontend-feature-notifications`     | `NotificationToastContainer`                    | Toast UI                         |
+| `@open-kingdom/shared-frontend-feature-error-autologger`  | `createReduxRTKErrorMiddleware`                 | Auto error capture               |
+| `@open-kingdom/shared-frontend-feature-user-management`   | User management UI components                   | Admin user/invite UI             |
+| `@open-kingdom/shared-frontend-ui-datagrid`               | `DataGrid`                                      | AG Grid wrapper                  |
+| `@open-kingdom/shared-frontend-ui-theme`                  | `initializeColorMode`, `useColorMode`, `cn`     | Design tokens + dark mode        |
 
 ### Isomorphic (Poly)
 
@@ -95,7 +95,7 @@ monorepo/
   imports: [
     OpenKingdomFeatureRootSchemaModule,     // composes + registers all DB schemas
     EmailModule.forRoot({ provider: 'gmail', config: { ... } }),
-    OpenKingdomFeatureBackendAuthModule.forRoot({ jwtSecret }),
+    OpenKingdomFeatureBackendAuthModule.forRoot(),
     FeatureUserManagementModule.forRoot({
       invitationTokenSecret,
       frontendBaseUrl,
@@ -103,7 +103,7 @@ monorepo/
     FeatureGcpResourcesModule,
   ],
   providers: [
-    { provide: APP_GUARD, useClass: JwtAuthGuard },  // global JWT protection
+    { provide: APP_GUARD, useClass: SessionAuthGuard },  // every route needs a session
   ],
 })
 export class AppModule {}
