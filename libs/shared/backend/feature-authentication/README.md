@@ -1,163 +1,107 @@
 # `@open-kingdom/shared-backend-feature-authentication`
 
-A NestJS dynamic module providing JWT + Passport-based authentication: a `POST /auth/login` endpoint, a `GET /profile` endpoint, a global-ready `JwtAuthGuard`, and a `@Public()` route decorator for bypassing the guard.
+Email and password sign-in with server-side sessions. The browser holds only an httpOnly cookie with an opaque session ID; no credential ever reaches JavaScript.
 
 ---
 
 ## Exports
 
-| Export                                | Kind       | Description                                                                                                                                 |
-| ------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `OpenKingdomFeatureBackendAuthModule` | `class`    | Dynamic NestJS module. Call `.forRoot(options)` to configure.                                                                               |
-| `JwtAuthGuard`                        | `class`    | Passport JWT guard implementing `canActivate`. Skips routes decorated with `@Public()`. Register as `APP_GUARD` for global JWT enforcement. |
-| `Public`                              | `function` | Decorator factory: `@Public()`. Marks a route handler or controller as publicly accessible (bypasses `JwtAuthGuard`).                       |
-| `IS_PUBLIC_KEY`                       | `string`   | Metadata key used by `@Public()`. Value: `'isPublic'`.                                                                                      |
+| Export                                | Kind        | Description                                                                                  |
+| ------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| `OpenKingdomFeatureBackendAuthModule` | `class`     | Dynamic module. Call `.forRoot(options?)`.                                                   |
+| `SessionAuthGuard`                    | `class`     | Requires a live session on every route not marked `@Public()`. Register as `APP_GUARD`.      |
+| `Public`, `IS_PUBLIC_KEY`             | decorator   | `@Public()` opens a route or controller to signed-out callers. Re-exported from `util-rbac`. |
+| `AuthenticationService`               | `class`     | `validateUser`, `login`, `authenticate` (see below).                                         |
+| `SessionsService`                     | `class`     | `create`, `findActive` and `delete` sessions by ID.                                          |
+| `sessions`, `createSessionsSchema`    | schema      | The Drizzle table, and its factory for a table-name prefix. Types: `Session`, `NewSession`.  |
+| `AuthModuleOptions`, `SessionOptions` | `interface` | Configuration types.                                                                         |
 
 ---
 
-## Type Definitions
+## Setup
 
-### `AuthModuleOptions`
-
-| Property       | Type               | Required | Default | Description                                                                                                     |
-| -------------- | ------------------ | -------- | ------- | --------------------------------------------------------------------------------------------------------------- |
-| `jwtSecret`    | `string`           | Yes      | —       | HMAC secret used to sign and verify JWT tokens.                                                                 |
-| `jwtExpiresIn` | `string \| number` | No       | `60`    | Token lifetime. A number is interpreted as seconds. A string uses the ms format (e.g. `'60s'`, `'1h'`, `'7d'`). |
-
-### `RequestWithUser`
-
-After JWT validation, `req.user` is populated with the authenticated user's details. The shape excludes the password field and contains `id` (`number`), `firstName` (`string | null`), `lastName` (`string | null`), and `email` (`string`). The request also carries a `logout` method.
-
-### DTOs
-
-`LoginDto` accepts `email` and `password`, both typed as `string | undefined`. `LoginResponseDto` contains a single `access_token` string (the signed JWT). `ProfileResponseDto` contains `id` (`number`), `firstName` (`string | null`), `lastName` (`string | null`), and `email` (`string`).
-
-### JWT Payload Structure
-
-The token payload signed on login contains `username` (set to the user's email address) and `id` (the user's numeric primary key).
-
----
-
-## Module Registration
-
-`OpenKingdomFeatureBackendAuthModule` is a dynamic module. Call `.forRoot(options)` and include the result in the `imports` array.
+1. Add the `sessions` table to the schema passed to `DatabaseSetupModule.register()` and to the one drizzle-kit reads, then generate and apply a migration.
+2. Register the module and the guard:
 
 ```typescript
-// app.module.ts
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
-import { OpenKingdomFeatureBackendAuthModule, JwtAuthGuard } from '@open-kingdom/shared-backend-feature-authentication';
+import { OpenKingdomFeatureBackendAuthModule, SessionAuthGuard } from '@open-kingdom/shared-backend-feature-authentication';
 
 @Module({
   imports: [
     OpenKingdomFeatureBackendAuthModule.forRoot({
-      jwtSecret: process.env['JWT_SECRET']!,
-      jwtExpiresIn: '7d',
+      session: { idleTimeoutMs: 30 * 60_000, absoluteLifetimeMs: 12 * 3_600_000 },
     }),
   ],
-  providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
+  providers: [{ provide: APP_GUARD, useClass: SessionAuthGuard }],
 })
 export class AppModule {}
 ```
 
----
+Register `PermissionGuard` from `util-rbac` after `SessionAuthGuard`; it adds `role` and `permissions` to `req.user`.
 
-## Configuration Options
+### `SessionOptions`
 
-| Option         | Type               | Default      | Description                                                                                                                                  |
-| -------------- | ------------------ | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `jwtSecret`    | `string`           | — (required) | HMAC secret for signing JWT tokens. Must be the same value in all instances sharing a session.                                               |
-| `jwtExpiresIn` | `string \| number` | `60`         | Token expiry. A `number` is interpreted as seconds. A `string` uses the [ms](https://github.com/vercel/ms) format (`'60s'`, `'1h'`, `'7d'`). |
+| Option               | Default        | Description                                           |
+| -------------------- | -------------- | ----------------------------------------------------- |
+| `idleTimeoutMs`      | 30 minutes     | A session unused for this long ends.                  |
+| `absoluteLifetimeMs` | 12 hours       | A session ends this long after login, however active. |
+| `cookieName`         | `'ok_session'` | Name of the session cookie.                           |
 
----
-
-## What `forRoot()` Registers
-
-The returned `DynamicModule` imports and provides the following:
-
-| Component                                 | Type            | Description                                                                                                                              |
-| ----------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `OpenKingdomDataAccessBackendUsersModule` | imported module | Provides `UsersService` for credential and token validation.                                                                             |
-| `PassportModule`                          | imported module | Registers Passport strategies.                                                                                                           |
-| `JwtModule`                               | imported module | Configured with `jwtSecret` and `jwtExpiresIn`.                                                                                          |
-| `LocalStrategy`                           | provider        | Passport `local` strategy. Validates `email`/`password` via `AuthenticationService.validateUser()`. Uses `usernameField: 'email'`.       |
-| `JwtStrategy`                             | provider        | Passport `jwt` strategy. Extracts Bearer token from `Authorization` header, verifies signature, loads user via `UsersService.findOne()`. |
-| `AuthenticationService`                   | provider        | Calls `bcrypt.compare()` for login, calls `JwtService.sign()` to issue tokens.                                                           |
-| `AuthController`                          | controller      | Registers `POST /auth/login` and `GET /profile` endpoints.                                                                               |
-| `JWT_CONSTANTS`                           | provider        | Value provider holding `{ secret: jwtSecret }`. Injected into `JwtStrategy` using the token `'JWT_CONSTANTS'`.                           |
-
-Exported from the module: `AuthenticationService`, `JwtStrategy`.
+`forRoot()` throws if a duration isn't a positive number.
 
 ---
 
-## API Endpoints
+## Endpoints
 
-### `POST /auth/login`
-
-Authenticates a user with email and password using the Passport `local` strategy. This endpoint is decorated with `@Public()` and does not require a Bearer token.
-
-The request body must contain an `email` string and a `password` string. On success (`200 OK`), the response contains an `access_token` string (the signed JWT). On failure, the response is `401 Unauthorized` with a message of `"Invalid credentials"`.
-
-### `GET /profile`
-
-Returns the authenticated user's profile. Requires a valid Bearer token in the `Authorization` header. On success (`200 OK`), the response contains the user's `id`, `firstName`, `lastName`, and `email`. Returns `401 Unauthorized` if the token is missing, expired, or invalid.
+| Endpoint           | Access             | Result                                                                                                  |
+| ------------------ | ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `POST /auth/login` | Public             | `204` with the session cookie and no body, or `401` for wrong credentials. Body: `email`, `password`.   |
+| `GET /auth/me`     | Any signed-in user | The current user: `id`, `firstName`, `lastName`, `email`, `role`, `permissions`. `401` when signed out. |
+| `GET /profile`     | `profile:read`     | Same shape as `/auth/me`. Prefer `/auth/me`.                                                            |
 
 ---
 
-## JwtAuthGuard
+## How sessions work
 
-`JwtAuthGuard` extends `AuthGuard('jwt')` and overrides `canActivate`. When registered as `APP_GUARD`, it protects all routes by default.
+- The session ID is 32 random bytes. The database stores only its SHA-256 hash, with the user ID, created, last-seen and expiry times.
+- Every login issues a new ID. A session the browser already had is deleted.
+- Each request loads the session and re-reads the user, so role changes and deletions apply on the next request.
+- Last-seen is written at most once a minute. Expired sessions are deleted when used, and all of them at the next login.
+- The cookie is `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`. The app and API must share one origin.
+- `Secure` cookies work on `http://localhost` in Chrome and Firefox, but not in Safari.
 
-**Bypass logic:** If the route handler or its controller class is decorated with `@Public()`, the guard returns `true` without invoking the JWT strategy.
-
-```typescript
-import { Controller, Get } from '@nestjs/common';
-import { Public } from '@open-kingdom/shared-backend-feature-authentication';
-
-@Controller('health')
-export class HealthController {
-  @Public()
-  @Get()
-  check() {
-    return { status: 'ok' };
-  }
-}
-```
-
-**Global registration (required for guard to apply everywhere):**
-
-```typescript
-providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }];
-```
+This package has no CSRF token ([#229](https://github.com/Open-Kingdom-Dev/monorepo/issues/229)) or logout endpoint ([#230](https://github.com/Open-Kingdom-Dev/monorepo/issues/230)) yet.
 
 ---
 
-## Public Decorator
+## AuthenticationService
 
-```typescript
-import { Public } from '@open-kingdom/shared-backend-feature-authentication';
-
-// Applied to a route handler:
-@Public()
-@Get('open')
-openEndpoint() { ... }
-
-// Applied to an entire controller (all routes become public):
-@Public()
-@Controller('open')
-export class OpenController { ... }
-```
-
-`IS_PUBLIC_KEY` is the metadata key (`'isPublic'`) that `@Public()` sets. `JwtAuthGuard` reads this key via NestJS's `Reflector` to determine whether to skip authentication.
+| Method                          | Description                                                                                     |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `validateUser(email, password)` | Returns the user without the password, or throws `UnauthorizedException`.                       |
+| `login(user, req, res)`         | Starts a session and sets its cookie. Use it for any sign-in method, once the user is verified. |
+| `authenticate(req)`             | Returns the user behind the request's session cookie, or `undefined`.                           |
 
 ---
 
-## AuthenticationService API
+## Migrating from JWT
 
-| Method         | Parameters                        | Returns                             | Description                                                                                                                  |
-| -------------- | --------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `validateUser` | `email: string, password: string` | `Promise<Omit<User, 'password'>>`   | Validates email and password. Throws `UnauthorizedException` on failure. Returns the user object without the password field. |
-| `login`        | `user: Omit<User, 'password'>`    | `Promise<{ access_token: string }>` | Signs a JWT with payload `{ username: user.email, id: user.id }` and returns it wrapped in an object.                        |
+Sessions replace JWTs; there is no bearer-token mode.
+
+| Before                                    | After                                                                         |
+| ----------------------------------------- | ----------------------------------------------------------------------------- |
+| `forRoot({ jwtSecret, jwtExpiresIn })`    | `forRoot({ session })`, all optional. Drop `JWT_SECRET` and `JWT_EXPIRES_IN`. |
+| `JwtAuthGuard`                            | `SessionAuthGuard`                                                            |
+| `JwtStrategy` (module export)             | Removed. Use `AuthenticationService.authenticate(req)`.                       |
+| `POST /auth/login` returns `access_token` | Returns `204` and sets a cookie                                               |
+| `Authorization: Bearer <token>`           | The session cookie, sent by the browser                                       |
+| `AuthenticationService.login(user)`       | `login(user, req, res)`                                                       |
+
+Add the `sessions` table and run a migration. Everyone signs in again after the upgrade. For the frontend, see the `data-access-api-client` README.
+
+Consumers that need bearer JWTs should stay on the previous version or bring their own guard that sets `req.user` (see "External identity" in the `util-rbac` README).
 
 ---
 

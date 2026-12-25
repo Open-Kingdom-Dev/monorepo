@@ -13,7 +13,7 @@ import {
   Req,
 } from '@nestjs/common';
 import {
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOperation,
@@ -37,7 +37,7 @@ interface AuthenticatedRequest {
 
 @ApiTags('Activity Log')
 @Controller('activities')
-@ApiBearerAuth('JWT-auth')
+@ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'Unauthorized' })
 @ApiForbiddenResponse({ description: 'Insufficient permissions' })
 export class ActivityLogController {
