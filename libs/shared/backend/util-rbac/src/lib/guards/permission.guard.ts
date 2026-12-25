@@ -10,8 +10,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 
-import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
-import { REQUIRED_PERMISSION_KEY } from '../decorators/require-permission.decorator.js';
+import { resolveAccessRule } from '../access-rule.js';
 import { ROLE_RESOLVER } from '../role-resolver.js';
 import type { RoleResolver } from '../role-resolver.js';
 
@@ -37,11 +36,19 @@ export class PermissionGuard implements CanActivate, OnModuleInit {
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+    const rule = resolveAccessRule(
+      this.reflector,
       context.getHandler(),
-      context.getClass(),
-    ]);
-    if (isPublic) return true;
+      context.getClass()
+    );
+
+    if (rule.kind === 'public') return true;
+
+    // Deny by default: a route that forgot its access rule, or declares more
+    // than one, is closed to everyone, admins included.
+    if (rule.kind === 'missing' || rule.kind === 'conflicting') {
+      throw new ForbiddenException('Route has no valid access rule');
+    }
 
     const { user } = context.switchToHttp().getRequest();
 
@@ -57,12 +64,7 @@ export class PermissionGuard implements CanActivate, OnModuleInit {
     user.role = role;
     user.permissions = permissions;
 
-    const requiredPermission = this.reflector.getAllAndOverride<string>(
-      REQUIRED_PERMISSION_KEY,
-      [context.getHandler(), context.getClass()]
-    );
-
-    if (requiredPermission && !permissions.includes(requiredPermission)) {
+    if (rule.kind === 'permission' && !permissions.includes(rule.permission)) {
       throw new ForbiddenException('Insufficient permissions');
     }
 

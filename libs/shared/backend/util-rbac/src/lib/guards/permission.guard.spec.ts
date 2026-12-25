@@ -4,8 +4,9 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
-import { REQUIRED_PERMISSION_KEY } from '../decorators/require-permission.decorator.js';
+import { Authenticated } from '../decorators/authenticated.decorator.js';
+import { Public } from '../decorators/public.decorator.js';
+import { RequirePermission } from '../decorators/require-permission.decorator.js';
 import { PermissionGuard } from './permission.guard.js';
 
 describe('checking permissions', () => {
@@ -26,6 +27,10 @@ describe('checking permissions', () => {
     guard.onModuleInit();
   });
 
+  type Decorate = MethodDecorator & ClassDecorator;
+
+  let route: { handler: () => void; controller: new () => unknown };
+
   function simulateRequest(user?: { id?: number }): {
     context: ExecutionContext;
     getUser: () => Record<string, unknown>;
@@ -33,8 +38,8 @@ describe('checking permissions', () => {
     const requestUser = user ? { ...user } : user;
     return {
       context: {
-        getHandler: jest.fn(),
-        getClass: jest.fn(),
+        getHandler: () => route.handler,
+        getClass: () => route.controller,
         switchToHttp: () => ({
           getRequest: () => ({ user: requestUser }),
         }),
@@ -43,14 +48,41 @@ describe('checking permissions', () => {
     };
   }
 
-  function markRoute(opts: { isPublic?: boolean; permission?: string }) {
-    jest
-      .spyOn(reflector, 'getAllAndOverride')
-      .mockImplementation((key: unknown) => {
-        if (key === IS_PUBLIC_KEY) return opts.isPublic ?? false;
-        if (key === REQUIRED_PERMISSION_KEY) return opts.permission;
-        return undefined;
-      });
+  type Rules = {
+    isPublic?: boolean;
+    authenticated?: boolean;
+    permission?: string;
+  };
+
+  function decoratorsFor(rules: Rules): Decorate[] {
+    const decorators: Decorate[] = [];
+    if (rules.isPublic) decorators.push(Public() as Decorate);
+    if (rules.authenticated) decorators.push(Authenticated() as Decorate);
+    if (rules.permission) {
+      const [resource, action] = rules.permission.split(':');
+      decorators.push(RequirePermission(resource, action) as Decorate);
+    }
+    return decorators;
+  }
+
+  /** Builds a route with the given rules on its handler and its controller. */
+  function markRoute(onHandler: Rules, onController: Rules = {}) {
+    class Controller {
+      handle() {
+        return;
+      }
+    }
+    const descriptor = Object.getOwnPropertyDescriptor(
+      Controller.prototype,
+      'handle'
+    ) as PropertyDescriptor;
+    for (const decorate of decoratorsFor(onHandler)) {
+      decorate(Controller.prototype, 'handle', descriptor);
+    }
+    for (const decorate of decoratorsFor(onController)) {
+      decorate(Controller);
+    }
+    route = { handler: Controller.prototype.handle, controller: Controller };
   }
 
   describe('allowing access', () => {
@@ -62,8 +94,8 @@ describe('checking permissions', () => {
       expect(mockRoleResolver.findPermissions).not.toHaveBeenCalled();
     });
 
-    it('lets a user through an endpoint that requires no specific permission', async () => {
-      markRoute({});
+    it('lets any signed-in user through an endpoint marked as authenticated', async () => {
+      markRoute({ authenticated: true });
       mockRoleResolver.findPrimaryRole.mockResolvedValue('user');
       mockRoleResolver.findPermissions.mockResolvedValue(['profile:read']);
       const { context } = simulateRequest({ id: 1 });
@@ -117,9 +149,76 @@ describe('checking permissions', () => {
     });
   });
 
+  describe('denying routes without a valid access rule', () => {
+    it('turns away even an admin from a route with no access rule', async () => {
+      markRoute({});
+      mockRoleResolver.findPrimaryRole.mockResolvedValue('admin');
+      mockRoleResolver.findPermissions.mockResolvedValue(['users:read']);
+      const { context } = simulateRequest({ id: 1 });
+
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        ForbiddenException
+      );
+      expect(mockRoleResolver.findPermissions).not.toHaveBeenCalled();
+    });
+
+    it('turns away a visitor from a route with no access rule (JwtAuthGuard answers 401 first in the full stack)', async () => {
+      markRoute({});
+      const { context } = simulateRequest(undefined);
+
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        ForbiddenException
+      );
+    });
+
+    it('turns away callers from a route that declares two access rules', async () => {
+      markRoute({ isPublic: true, permission: 'users:read' });
+      const { context } = simulateRequest(undefined);
+
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        ForbiddenException
+      );
+    });
+  });
+
+  describe('reading access rules from the controller', () => {
+    it('applies a permission declared on the controller to its routes', async () => {
+      markRoute({}, { permission: 'users:read' });
+      mockRoleResolver.findPermissions.mockResolvedValue([]);
+      const { context } = simulateRequest({ id: 1 });
+
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        ForbiddenException
+      );
+    });
+
+    it('lets a rule on the route replace the one on the controller', async () => {
+      markRoute({ isPublic: true }, { permission: 'users:read' });
+      const { context } = simulateRequest(undefined);
+
+      await expect(guard.canActivate(context)).resolves.toBe(true);
+    });
+
+    it('lets a signed-in user reach an authenticated route on a public controller', async () => {
+      markRoute({ authenticated: true }, { isPublic: true });
+      const { context } = simulateRequest({ id: 1 });
+
+      await expect(guard.canActivate(context)).resolves.toBe(true);
+    });
+
+    it('requires a signed-in user for a route marked as authenticated', async () => {
+      markRoute({}, { authenticated: true });
+      const { context } = simulateRequest(undefined);
+
+      await expect(guard.canActivate(context)).rejects.toThrow(
+        UnauthorizedException
+      );
+    });
+  });
+
   describe('enriching the request with role data', () => {
     it('attaches the role and permissions to the request user', async () => {
-      markRoute({});
+      markRoute({ authenticated: true });
       mockRoleResolver.findPrimaryRole.mockResolvedValue('admin');
       mockRoleResolver.findPermissions.mockResolvedValue([
         'users:read',
@@ -135,7 +234,7 @@ describe('checking permissions', () => {
     });
 
     it('sets role to null when the user has no role assigned', async () => {
-      markRoute({});
+      markRoute({ authenticated: true });
       mockRoleResolver.findPrimaryRole.mockResolvedValue(null);
       mockRoleResolver.findPermissions.mockResolvedValue([]);
       const { context, getUser } = simulateRequest({ id: 1 });

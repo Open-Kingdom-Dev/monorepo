@@ -100,25 +100,39 @@ export type NewMyRecord = typeof myTable.$inferInsert;
 
 ## Authentication Patterns
 
-### Protecting All Routes (Global Guard)
+### Protecting All Routes (Global Guards)
 
 ```typescript
-// In AppModule providers:
-{ provide: APP_GUARD, useClass: JwtAuthGuard }
+// In AppModule providers — JwtAuthGuard first, then PermissionGuard:
+{ provide: APP_GUARD, useClass: JwtAuthGuard },
+{ provide: APP_GUARD, useClass: PermissionGuard },
+{ provide: ROLE_RESOLVER, useExisting: UserRolesService },
 ```
 
-### Marking a Route as Public
+### Declaring Who Can Call Each Route (Deny by Default)
+
+Every route must declare exactly one access rule from `@open-kingdom/shared-backend-util-rbac`, on the method or the controller class. A route with none gets a 403, even for an admin.
 
 ```typescript
-import { Public } from '@open-kingdom/shared-backend-feature-authentication';
+import { Authenticated, Public, RequirePermission } from '@open-kingdom/shared-backend-util-rbac';
 
-@Controller('auth')
-export class AuthController {
-  @Public()
-  @Post('login')
-  login(@Body() dto: LoginDto) { ... }
+@Controller('things')
+export class ThingsController {
+  @Public() // anyone, no token needed
+  @Get('catalog')
+  catalog() { ... }
+
+  @Authenticated() // any signed-in user; only for the caller's own data
+  @Get('mine')
+  mine(@Req() req: AuthenticatedRequest) { ... }
+
+  @RequirePermission('things', 'delete') // users whose role has things:delete
+  @Delete(':id')
+  remove(@Param('id', ParseIntPipe) id: number) { ... }
 }
 ```
+
+Each backend app has a test that runs `findRoutesWithoutAccessRule` on its `AppModule` and fails with the name of every route that has no rule (see `apps/demo-scaffold-backend/src/app/route-access.spec.ts`).
 
 ### Accessing the Authenticated User
 

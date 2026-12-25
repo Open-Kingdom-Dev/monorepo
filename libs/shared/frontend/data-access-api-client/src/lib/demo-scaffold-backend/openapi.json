@@ -154,6 +154,11 @@
             }
           }
         },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
         "summary": "Send test email",
         "tags": [
           "Email"

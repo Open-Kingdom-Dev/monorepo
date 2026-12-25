@@ -15,8 +15,9 @@ data-access → (no feature imports, no ui imports)
 
 **Allowed dependency graph:**
 
-- `backend/feature-*` → `backend/data-access-*`, `shared/poly/*`
-- `backend/data-access-*` → `shared/poly/*`
+- `backend/feature-*` → `backend/data-access-*`, `backend/util-*`, `shared/poly/*`
+- `backend/data-access-*` → `backend/util-*`, `shared/poly/*` (e.g. `util-rbac` for route access decorators)
+- `backend/util-*` → `shared/poly/*`
 - `frontend/feature-*` → `frontend/data-access-*`, `frontend/ui-*`, `shared/poly/*`
 - `frontend/ui-*` → `shared/poly/*` (no Redux, no feature logic)
 - `frontend/data-access-*` → `shared/poly/*`
@@ -91,4 +92,4 @@ Always use `DB_TAG` — never hardcode the string `'DB'` or `'DB_DEV'`.
 - `EmailModule` is `global: true` — register once in `AppModule`, `EmailService` is injectable everywhere
 - All other modules are scoped — import explicitly where needed
 - `JwtAuthGuard` should be registered globally via `APP_GUARD` in `AppModule`
-- Use `@Public()` decorator on specific endpoints that bypass JWT auth
+- `PermissionGuard` denies by default: every route declares exactly one of `@Public()`, `@Authenticated()` or `@RequirePermission()` (from `util-rbac`)

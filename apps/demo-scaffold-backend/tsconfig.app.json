@@ -40,10 +40,13 @@
       "path": "../../libs/shared/backend/data-access-users/tsconfig.lib.json"
     },
     {
-      "path": "../../libs/shared/backend/util-logging/tsconfig.lib.json"
+      "path": "../../libs/shared/poly/util-constants/tsconfig.lib.json"
     },
     {
       "path": "../../libs/shared/backend/util-port-lease/tsconfig.lib.json"
+    },
+    {
+      "path": "../../libs/shared/backend/util-logging/tsconfig.lib.json"
     },
     {
       "path": "../../libs/shared/backend/integration-test-doubles/tsconfig.lib.json"
