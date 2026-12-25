@@ -90,5 +90,5 @@ Always use `DB_TAG` — never hardcode the string `'DB'` or `'DB_DEV'`.
 
 - `EmailModule` is `global: true` — register once in `AppModule`, `EmailService` is injectable everywhere
 - All other modules are scoped — import explicitly where needed
-- `JwtAuthGuard` should be registered globally via `APP_GUARD` in `AppModule`
-- Use `@Public()` decorator on specific endpoints that bypass JWT auth
+- `SessionAuthGuard` should be registered globally via `APP_GUARD` in `AppModule`
+- Use `@Public()` decorator on specific endpoints that bypass authentication

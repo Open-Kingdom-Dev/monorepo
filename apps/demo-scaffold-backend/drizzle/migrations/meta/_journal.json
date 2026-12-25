@@ -15,6 +15,13 @@
       "when": 1784236628114,
       "tag": "0001_wide_sphinx",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798116468594,
+      "tag": "0002_careful_jackpot",
+      "breakpoints": true
     }
   ]
 }
