@@ -11,7 +11,7 @@ import {
 import {
   ApiTags,
   ApiOperation,
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiResponse,
   ApiBody,
   ApiBadRequestResponse,
@@ -34,7 +34,7 @@ export class InvitationsController {
 
   @Get()
   @RequirePermission('invitations', 'read')
-  @ApiBearerAuth('JWT-auth')
+  @ApiCookieAuth()
   @ApiOperation({
     summary: 'List pending and expired invitations',
     description:
@@ -53,7 +53,7 @@ export class InvitationsController {
 
   @Post('invite')
   @RequirePermission('invitations', 'create')
-  @ApiBearerAuth('JWT-auth')
+  @ApiCookieAuth()
   @ApiOperation({
     summary: 'Invite a new user',
     description: 'Send an invitation to a new user. Requires authentication.',
@@ -134,7 +134,7 @@ export class InvitationsController {
 
   @Delete(':id')
   @RequirePermission('invitations', 'delete')
-  @ApiBearerAuth('JWT-auth')
+  @ApiCookieAuth()
   @ApiOperation({
     summary: 'Cancel an invitation',
     description:

@@ -10,7 +10,7 @@ import {
 import {
   ApiTags,
   ApiOperation,
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiResponse,
   ApiBody,
   ApiNotFoundResponse,
@@ -25,7 +25,7 @@ import { CreatePermissionDto } from '../dto';
 
 @ApiTags('Permissions')
 @Controller('permissions')
-@ApiBearerAuth('JWT-auth')
+@ApiCookieAuth()
 @ApiUnauthorizedResponse({
   description: 'Unauthorized - Invalid or missing JWT token',
 })
