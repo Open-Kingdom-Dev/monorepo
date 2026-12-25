@@ -3,7 +3,7 @@
   "paths": {
     "/api/auth/login": {
       "post": {
-        "description": "Authenticate user with email and password credentials",
+        "description": "Authenticate with email and password. Sets the session as an httpOnly cookie; the response has no body.",
         "operationId": "AuthController_login",
         "parameters": [],
         "requestBody": {
@@ -27,15 +27,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Login successful",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LoginResponseDto"
-                }
-              }
-            }
+          "204": {
+            "description": "Login successful; the session cookie is set"
           },
           "401": {
             "description": "Invalid credentials - email or password is incorrect",
@@ -68,9 +61,40 @@
         ]
       }
     },
+    "/api/auth/me": {
+      "get": {
+        "description": "Returns the signed-in user with their role and permissions, or 401 when signed out.",
+        "operationId": "AuthController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The current user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Signed out - missing, unknown or expired session"
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          }
+        ],
+        "summary": "Get the current user",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
     "/api/profile": {
       "get": {
-        "description": "Returns the authenticated user profile. Requires a valid JWT token in the Authorization header.",
+        "description": "Returns the authenticated user profile. Requires a valid session cookie.",
         "operationId": "AuthController_getProfile",
         "parameters": [],
         "responses": {
@@ -85,7 +109,7 @@
             }
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token",
+            "description": "Unauthorized - Missing, unknown or expired session",
             "content": {
               "application/json": {
                 "schema": {
@@ -107,7 +131,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Get user profile",
@@ -175,7 +199,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "List pending and expired invitations",
@@ -215,7 +239,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Invite a new user",
@@ -325,7 +349,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Cancel an invitation",
@@ -349,7 +373,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "List all users",
@@ -385,7 +409,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Get a user by ID",
@@ -422,7 +446,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Delete a user",
@@ -448,7 +472,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "List all roles",
@@ -485,7 +509,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Create a new role",
@@ -523,7 +547,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Get a role by ID",
@@ -572,7 +596,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Update a role",
@@ -611,7 +635,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Delete a role",
@@ -646,7 +670,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Get permissions for a role",
@@ -693,7 +717,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Set permissions for a role",
@@ -719,7 +743,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "List all permissions",
@@ -756,7 +780,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Create a new permission",
@@ -794,7 +818,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Get a permission by ID",
@@ -833,7 +857,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Delete a permission",
@@ -868,7 +892,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Get roles for a user",
@@ -912,7 +936,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Replace all roles for a user",
@@ -955,7 +979,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Assign a role to a user",
@@ -998,7 +1022,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Remove a role from a user",
@@ -1524,7 +1548,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Convert a lead into contact/company/opportunity records",
@@ -1557,7 +1581,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Snapshot of the current user’s pipeline and tasks",
@@ -1610,7 +1634,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "List lookup entries, optionally filtered by listKey",
@@ -1651,7 +1675,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Create a lookup entry",
@@ -1696,7 +1720,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Get a lookup entry by id",
@@ -1749,7 +1773,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Update a lookup entry",
@@ -1785,7 +1809,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Delete a non-system lookup entry",
@@ -1846,7 +1870,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "List activities for a related record or the current user",
@@ -1887,7 +1911,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Create an activity",
@@ -1932,7 +1956,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Get an activity by id",
@@ -1985,7 +2009,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Update an activity",
@@ -2021,7 +2045,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Delete an activity",
@@ -2076,7 +2100,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Mark an activity as complete",
@@ -2145,7 +2169,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "List companies",
@@ -2186,7 +2210,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Create a company",
@@ -2231,7 +2255,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Get a company by id",
@@ -2284,7 +2308,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Update a company",
@@ -2329,7 +2353,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Archive a company",
@@ -2374,7 +2398,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Restore an archived company",
@@ -2451,7 +2475,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "List contacts",
@@ -2492,7 +2516,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Create a contact",
@@ -2537,7 +2561,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Get a contact by id",
@@ -2590,7 +2614,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Update a contact",
@@ -2635,7 +2659,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Archive a contact",
@@ -2680,7 +2704,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Restore an archived contact",
@@ -2741,7 +2765,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "List leads",
@@ -2782,7 +2806,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Create a lead",
@@ -2827,7 +2851,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Get a lead by id",
@@ -2880,7 +2904,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Update a lead",
@@ -2916,7 +2940,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Delete a lead",
@@ -2993,7 +3017,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "List opportunities",
@@ -3034,7 +3058,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Create an opportunity",
@@ -3069,7 +3093,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Get aggregated pipeline counts and values by stage",
@@ -3114,7 +3138,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Get an opportunity by id",
@@ -3167,7 +3191,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Update an opportunity",
@@ -3222,7 +3246,7 @@
         },
         "security": [
           {
-            "JWT-auth": []
+            "cookie": []
           }
         ],
         "summary": "Mark an opportunity as won or lost",
@@ -3851,13 +3875,10 @@
   "servers": [],
   "components": {
     "securitySchemes": {
-      "JWT-auth": {
-        "scheme": "bearer",
-        "bearerFormat": "JWT",
-        "type": "http",
-        "name": "JWT",
-        "description": "Enter JWT token",
-        "in": "header"
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "ok_session"
       }
     },
     "schemas": {
@@ -3880,19 +3901,6 @@
         "required": [
           "email",
           "password"
-        ]
-      },
-      "LoginResponseDto": {
-        "type": "object",
-        "properties": {
-          "access_token": {
-            "type": "string",
-            "description": "JWT access token",
-            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-          }
-        },
-        "required": [
-          "access_token"
         ]
       },
       "ProfileResponseDto": {
