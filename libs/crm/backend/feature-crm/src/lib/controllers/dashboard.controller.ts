@@ -1,6 +1,6 @@
 import { Controller, ForbiddenException, Get, Req } from '@nestjs/common';
 import {
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiForbiddenResponse,
   ApiOperation,
   ApiResponse,
@@ -18,7 +18,7 @@ interface AuthenticatedRequest {
 
 @ApiTags('CRM Dashboard')
 @Controller('crm/dashboard')
-@ApiBearerAuth('JWT-auth')
+@ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'Unauthorized' })
 @ApiForbiddenResponse({ description: 'Insufficient permissions' })
 export class DashboardController {

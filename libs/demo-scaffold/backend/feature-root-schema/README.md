@@ -17,6 +17,7 @@ The module wires the following tables into `DatabaseSetupModule`:
 ```typescript
 const schema = {
   users, // from @open-kingdom/shared-backend-data-access-users
+  sessions, // from @open-kingdom/shared-backend-feature-authentication
   invitations, // from @open-kingdom/shared-backend-feature-user-management
   userRoles, // from @open-kingdom/shared-backend-feature-user-management
 };

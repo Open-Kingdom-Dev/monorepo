@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { DatabaseSetupModule } from '@open-kingdom/shared-backend-data-access-database-setup';
 import { users } from '@open-kingdom/shared-backend-data-access-users';
+import { sessions } from '@open-kingdom/shared-backend-feature-authentication';
 import {
   roles,
   permissions,
@@ -26,6 +27,7 @@ import {
 // "Composing a prefixed schema" in data-access-database-setup's README.
 const schema = {
   users,
+  sessions,
   roles,
   permissions,
   rolePermissions,

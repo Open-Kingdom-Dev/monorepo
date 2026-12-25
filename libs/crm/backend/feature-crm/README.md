@@ -165,21 +165,21 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 
 import { OpenKingdomFeatureRootSchemaModule } from '@open-kingdom/demo-scaffold-backend-feature-root-schema';
-import { JwtAuthGuard, OpenKingdomFeatureBackendAuthModule } from '@open-kingdom/shared-backend-feature-authentication';
+import { OpenKingdomFeatureBackendAuthModule, SessionAuthGuard } from '@open-kingdom/shared-backend-feature-authentication';
 import { FeatureUserManagementModule } from '@open-kingdom/shared-backend-feature-user-management';
 import { FeatureCrmModule } from '@open-kingdom/crm-backend-feature-crm';
 
 @Module({
   imports: [
     OpenKingdomFeatureRootSchemaModule,
-    OpenKingdomFeatureBackendAuthModule.forRoot({ jwtSecret: process.env.JWT_SECRET! }),
+    OpenKingdomFeatureBackendAuthModule.forRoot(),
     FeatureUserManagementModule.forRoot({
       invitationTokenSecret: process.env.INVITATION_SECRET!,
       frontendBaseUrl: process.env.FRONTEND_BASE_URL!,
     }),
     FeatureCrmModule.forRoot(),
   ],
-  providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
+  providers: [{ provide: APP_GUARD, useClass: SessionAuthGuard }],
 })
 export class AppModule {}
 ```
