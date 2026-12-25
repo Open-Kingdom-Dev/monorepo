@@ -1,12 +1,10 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { baseApi, apiReducer, apiMiddleware, ApiKey } from './baseApi';
 import { setApiBaseUrl } from './apiConfig';
-import { AuthKey, authReducer, setAuthAdapter, setToken } from './auth.slice';
 
 // Request-level coverage for the dynamic base URL: the baseQuery must resolve
 // getApiBaseUrl() per request, so setApiBaseUrl() calls take effect even
-// between two requests on the same store. Also covers the prepareHeaders
-// token/adapter branches (previously excluded from coverage).
+// between two requests on the same store.
 const testApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
     ping: builder.query<unknown, void>({ query: () => '/api/ping' }),
@@ -18,7 +16,7 @@ const testApi = baseApi.injectEndpoints({
 
 function makeStore() {
   return configureStore({
-    reducer: { [ApiKey]: apiReducer, [AuthKey]: authReducer },
+    reducer: { [ApiKey]: apiReducer },
     middleware: (getDefault) => getDefault().concat(apiMiddleware),
   });
 }
@@ -95,29 +93,12 @@ describe('baseApi dynamic base URL', () => {
     expect(requestedUrl(0)).toBe('http://host.example/mount/api/ping-args');
   });
 
-  it('sends the default Authorization header when a token is present', async () => {
+  it('leaves authentication to the cookie, sending no Authorization header', async () => {
     setApiBaseUrl('http://host.example');
     const store = makeStore();
-    store.dispatch(setToken('tok-123'));
     await store.dispatch(testApi.endpoints.ping.initiate());
     const req = fetchMock.mock.calls[0][0] as Request;
-    expect(req.headers.get('Authorization')).toBe('Bearer tok-123');
-  });
-
-  it('delegates header preparation to a configured auth adapter', async () => {
-    const adapter = { prepareHeaders: jest.fn() };
-    setAuthAdapter(adapter);
-    setApiBaseUrl('http://host.example');
-    try {
-      const store = makeStore();
-      store.dispatch(setToken('tok-456'));
-      await store.dispatch(testApi.endpoints.ping.initiate());
-      expect(adapter.prepareHeaders).toHaveBeenCalledWith(
-        expect.anything(),
-        'tok-456'
-      );
-    } finally {
-      setAuthAdapter(null);
-    }
+    expect(req.headers.has('Authorization')).toBe(false);
+    expect(req.credentials).toBe('same-origin');
   });
 });

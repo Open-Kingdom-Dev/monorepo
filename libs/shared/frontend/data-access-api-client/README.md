@@ -1,6 +1,6 @@
 # @open-kingdom/shared-frontend-data-access-api-client
 
-RTK Query base API instance with JWT auth header injection, auth state management (Redux slice), token persistence via a `StorageProvider`, and an adapter pattern for custom auth header formatting.
+RTK Query base API instance and generated endpoint hooks. Requests authenticate with the backend's httpOnly session cookie; this package never sees a credential.
 
 ---
 
@@ -15,96 +15,13 @@ RTK Query base API instance with JWT auth header injection, auth state managemen
 | `apiReducer`    | `Reducer`    | `baseApi.reducer` — add to store under `ApiKey`      |
 | `apiMiddleware` | `Middleware` | `baseApi.middleware` — add to store middleware chain |
 
-### Auth Slice
-
-| Export                  | Type                                             | Description                                                             |
-| ----------------------- | ------------------------------------------------ | ----------------------------------------------------------------------- |
-| `authSlice`             | `Slice<AuthState>`                               | Redux slice, `name: 'auth'`                                             |
-| `AuthKey`               | `'auth'`                                         | The slice name string constant                                          |
-| `AuthState`             | `interface`                                      | `{ token: string \| null }`                                             |
-| `AuthPersistence`       | `interface`                                      | `{ getToken(): string \| null; setToken(token: string \| null): void }` |
-| `authReducer`           | `Reducer<AuthState>`                             | `authSlice.reducer`                                                     |
-| `setToken`              | `ActionCreator<string \| null>`                  | Sets the JWT token in Redux state                                       |
-| `logout`                | `ActionCreator<void>`                            | Clears token and resets RTK Query API state                             |
-| `selectToken`           | `(state: { auth: AuthState }) => string \| null` | Selector for current token                                              |
-| `selectIsAuthenticated` | `(state: { auth: AuthState }) => boolean`        | Selector for auth status                                                |
-
-### Auth Listener Middleware
-
-| Export                              | Type               | Description                                                                             |
-| ----------------------------------- | ------------------ | --------------------------------------------------------------------------------------- |
-| `configureAuth(config: AuthConfig)` | `function`         | Configures global persistence and logout callback — call before store creation          |
-| `createAuthListenerMiddleware()`    | `() => Middleware` | RTK listener that persists token on `setToken`/`logout` and handles logout side effects |
-| `createAuthHydrationMiddleware()`   | `() => Middleware` | Middleware that hydrates token from persistence on the first dispatched action          |
-| `AuthConfig`                        | `interface`        | `{ persistence?: AuthPersistence; onLogout?: () => void }`                              |
-
-### Auth Adapter
-
-| Export                              | Type                                                 | Description                                                                                 |
-| ----------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `AuthAdapter`                       | `interface`                                          | `{ prepareHeaders(headers: Headers, token: string): void }`                                 |
-| `setAuthAdapter(adapter)`           | `(adapter: AuthAdapter \| null) => void`             | Registers a module-level custom adapter; replaces default `Authorization: Bearer` injection |
-| `getAuthAdapter()`                  | `() => AuthAdapter \| null`                          | Returns the currently registered adapter                                                    |
-| `createCustomHeaderAdapter(config)` | `(config: CustomHeaderAdapterConfig) => AuthAdapter` | Factory for adapters that set a named header                                                |
-| `CustomHeaderAdapterConfig`         | `interface`                                          | `{ headerName: string; formatValue?: (token: string) => string }`                           |
-
-### Token Persistence
-
-| Export                              | Type                                                      | Description                                                                                            |
-| ----------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `storagePersistence(storage, key?)` | `(storage: StorageLike, key?: string) => AuthPersistence` | Creates `AuthPersistence` backed by any `localStorage`-compatible storage; `key` defaults to `'token'` |
-
----
-
-## Type Definitions
-
-### `AuthState`
-
-| Property | Type             | Required | Default | Description                                           |
-| -------- | ---------------- | -------- | ------- | ----------------------------------------------------- |
-| `token`  | `string \| null` | Yes      | —       | The current JWT token, or `null` when unauthenticated |
-
-### `AuthPersistence`
-
-| Method     | Parameters              | Returns          | Description                   |
-| ---------- | ----------------------- | ---------------- | ----------------------------- |
-| `getToken` | —                       | `string \| null` | Retrieves the persisted token |
-| `setToken` | `token: string \| null` | `void`           | Persists or clears the token  |
-
-### `AuthConfig`
-
-| Property      | Type              | Required | Default | Description                                       |
-| ------------- | ----------------- | -------- | ------- | ------------------------------------------------- |
-| `persistence` | `AuthPersistence` | No       | —       | Storage backend for token persistence             |
-| `onLogout`    | `() => void`      | No       | —       | Callback fired when `logout` action is dispatched |
-
-### `AuthAdapter`
-
-| Method           | Parameters                        | Returns | Description                                                |
-| ---------------- | --------------------------------- | ------- | ---------------------------------------------------------- |
-| `prepareHeaders` | `headers: Headers, token: string` | `void`  | Injects auth credentials into the outgoing request headers |
-
-### `CustomHeaderAdapterConfig`
-
-| Property      | Type                        | Required | Default           | Description                                      |
-| ------------- | --------------------------- | -------- | ----------------- | ------------------------------------------------ |
-| `headerName`  | `string`                    | Yes      | —                 | The HTTP header name to set (e.g. `'X-Api-Key'`) |
-| `formatValue` | `(token: string) => string` | No       | Identity function | Transforms the raw token into the header value   |
-
-### `StorageLike`
-
-Any `localStorage`-compatible object that implements `getItem(key)`, `setItem(key, value)`, and `removeItem(key)`.
-
 ---
 
 ## Base API Behavior
 
 - The base URL is resolved **per request**: a runtime override set via `setApiBaseUrl()` wins,
   else the build-time `process.env.VITE_API_BASE_URL` define, else `''` (same-origin relative)
-- On every outgoing request, reads `state['auth'].token` from Redux state
-- If a token is present:
-  - If a custom `AuthAdapter` is registered via `setAuthAdapter()`, calls `adapter.prepareHeaders(headers, token)`
-  - Otherwise, sets `Authorization: Bearer <token>` by default
+- The browser sends the session cookie with same-origin requests. The app and API must share one origin
 - `endpoints` is empty (`endpoints: () => ({})`) — extended via `baseApi.injectEndpoints()` in generated code
 - Generated endpoint hooks are auto-injected at import time via `import './lib/demo-scaffold-backend/api'` in `src/index.ts`
 
@@ -112,7 +29,7 @@ Any `localStorage`-compatible object that implements `getItem(key)`, `setItem(ke
 
 Hosts that mount the backend at a path only known at runtime (e.g. `/api/app/{instance-id}`)
 call `setApiBaseUrl()` before (or after — it takes effect on the next request) creating the
-store, mirroring the `configureAuth()` pattern:
+store:
 
 ```ts
 import { setApiBaseUrl } from '@open-kingdom/shared-frontend-data-access-api-client';
@@ -132,22 +49,11 @@ setApiBaseUrl('/api/app/my-instance'); // origin/mount path only — endpoints a
 
 ```typescript
 import { configureStore } from '@reduxjs/toolkit';
-import { ApiKey, apiReducer, apiMiddleware, AuthKey, authReducer, configureAuth, createAuthListenerMiddleware, createAuthHydrationMiddleware, storagePersistence } from '@open-kingdom/shared-frontend-data-access-api-client';
-
-// Configure persistence BEFORE creating the store
-configureAuth({
-  persistence: storagePersistence(localStorage, 'auth_token'),
-  onLogout: () => {
-    window.location.href = '/login';
-  },
-});
+import { ApiKey, apiReducer, apiMiddleware } from '@open-kingdom/shared-frontend-data-access-api-client';
 
 export const store = configureStore({
-  reducer: {
-    [ApiKey]: apiReducer, // reducerPath: 'api'
-    [AuthKey]: authReducer, // name: 'auth'
-  },
-  middleware: (getDefault) => getDefault().concat(apiMiddleware).concat(createAuthListenerMiddleware()).concat(createAuthHydrationMiddleware()),
+  reducer: { [ApiKey]: apiReducer },
+  middleware: (getDefault) => getDefault().concat(apiMiddleware),
 });
 ```
 
@@ -155,73 +61,42 @@ export const store = configureStore({
 
 ## Usage Examples
 
-### Dispatch login / set token
+### Read the current user
 
-```typescript
-import { setToken } from '@open-kingdom/shared-frontend-data-access-api-client';
-import { useDispatch } from 'react-redux';
+`GET /auth/me` is the only source of account data. Don't copy it into Redux or `localStorage`.
 
-function LoginHandler() {
-  const dispatch = useDispatch();
+```tsx
+import { useAuthControllerGetMeQuery } from '@open-kingdom/shared-frontend-data-access-api-client';
 
-  async function handleLogin(email: string, password: string) {
-    const response = await authApi.login({ email, password });
-    dispatch(setToken(response.access_token));
-  }
+function Account() {
+  const { data: user, isLoading, error } = useAuthControllerGetMeQuery();
+
+  if (isLoading) return <Spinner />;
+  // Check the error first: RTK Query keeps the last data after a failed refetch
+  if (error && 'status' in error && error.status === 401) return <LoginForm />;
+  if (error || !user) return <p>Something went wrong</p>;
+  return <p>{user.email}</p>;
 }
 ```
 
-### Dispatch logout
+A 401 here means signed out. It isn't an error to report, so exclude it from error middleware (see `createRootStore` in the demo).
+
+### Sign in
 
 ```typescript
-import { logout } from '@open-kingdom/shared-frontend-data-access-api-client';
+const [login] = useAuthControllerLoginMutation();
 
-// Clears token from Redux, resets all RTK Query cache, fires onLogout callback
-dispatch(logout());
+// Sets the session cookie and refetches /auth/me
+await login({ loginDto: { email, password } }).unwrap();
 ```
 
-### Read auth state in components
+### Migrating from token auth
 
-```typescript
-import { selectToken, selectIsAuthenticated } from '@open-kingdom/shared-frontend-data-access-api-client';
-import { useSelector } from 'react-redux';
+These exports are gone, with no replacement needed: `authSlice`, `AuthKey`, `AuthState`, `authReducer`, `setToken`, `logout`, `selectToken`, `configureAuth`, `createAuthListenerMiddleware`, `createAuthHydrationMiddleware`, `storagePersistence`, `AuthPersistence`, `AuthAdapter`, `setAuthAdapter`, `getAuthAdapter` and `createCustomHeaderAdapter`.
 
-function AuthStatus() {
-  const isAuthenticated = useSelector(selectIsAuthenticated);
-  const token = useSelector(selectToken);
-  return <span>{isAuthenticated ? 'Logged in' : 'Logged out'}</span>;
-}
-```
-
-### Custom auth header adapter
-
-```typescript
-import { createCustomHeaderAdapter, setAuthAdapter } from '@open-kingdom/shared-frontend-data-access-api-client';
-
-// Set a custom header instead of the default Authorization: Bearer
-setAuthAdapter(
-  createCustomHeaderAdapter({
-    headerName: 'X-Api-Key',
-    formatValue: (token) => token, // raw value, no "Bearer" prefix
-  })
-);
-```
-
-### Custom AuthAdapter implementation
-
-```typescript
-import type { AuthAdapter } from '@open-kingdom/shared-frontend-data-access-api-client';
-import { setAuthAdapter } from '@open-kingdom/shared-frontend-data-access-api-client';
-
-const myAdapter: AuthAdapter = {
-  prepareHeaders(headers, token) {
-    headers.set('Authorization', `Token ${token}`);
-    headers.set('X-Client-Version', '2.0.0');
-  },
-};
-
-setAuthAdapter(myAdapter);
-```
+- `selectIsAuthenticated` → `useAuthControllerGetMeQuery()`, as above.
+- `useAuthControllerGetProfileQuery` still works, but `useAuthControllerGetMeQuery` needs no permission.
+- Apps that used `storagePersistence(localStorage)` leave an unused `token` key (or the custom key) behind. It can be removed.
 
 ### Injecting endpoints (generated pattern)
 

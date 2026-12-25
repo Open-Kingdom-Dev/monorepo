@@ -12,7 +12,7 @@ import {
 import {
   ApiTags,
   ApiOperation,
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiResponse,
   ApiBody,
   ApiForbiddenResponse,
@@ -26,7 +26,7 @@ import type { AuthenticatedRequest } from '../types';
 
 @ApiTags('User Roles')
 @Controller('users')
-@ApiBearerAuth('JWT-auth')
+@ApiCookieAuth()
 @ApiUnauthorizedResponse({
   description: 'Unauthorized - Invalid or missing JWT token',
 })
