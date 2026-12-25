@@ -1,9 +1,9 @@
-import { useAuthControllerGetProfileQuery } from '@open-kingdom/shared-frontend-data-access-api-client';
+import { useAuthControllerGetMeQuery } from '@open-kingdom/shared-frontend-data-access-api-client';
 
 export function useHasPermission(resource: string, action: string): boolean {
-  const { data: profile } = useAuthControllerGetProfileQuery();
+  const { data: user } = useAuthControllerGetMeQuery();
 
-  if (!profile?.permissions) return false;
+  if (!user?.permissions) return false;
 
-  return profile.permissions.includes(`${resource}:${action}`);
+  return user.permissions.includes(`${resource}:${action}`);
 }

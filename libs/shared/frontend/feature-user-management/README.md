@@ -71,13 +71,12 @@ All required Redux slices and RTK Query middleware must be registered in the sto
 
 ```typescript
 import { configureStore } from '@reduxjs/toolkit';
-import { ApiKey, apiReducer, apiMiddleware, AuthKey, authReducer } from '@open-kingdom/shared-frontend-data-access-api-client';
+import { ApiKey, apiReducer, apiMiddleware } from '@open-kingdom/shared-frontend-data-access-api-client';
 import { NotificationKey, notificationReducer } from '@open-kingdom/shared-frontend-data-access-notifications';
 
 export const store = configureStore({
   reducer: {
     [ApiKey]: apiReducer,
-    [AuthKey]: authReducer,
     [NotificationKey]: notificationReducer,
   },
   middleware: (getDefault) => getDefault().concat(apiMiddleware),
@@ -92,11 +91,10 @@ export const store = configureStore({
 
 ```tsx
 import { UserList } from '@open-kingdom/shared-frontend-feature-user-management';
-import { useSelector } from 'react-redux';
-import { selectUser } from '@open-kingdom/shared-frontend-data-access-api-client';
+import { useAuthControllerGetMeQuery } from '@open-kingdom/shared-frontend-data-access-api-client';
 
 function AdminUsersPage() {
-  const currentUser = useSelector(selectToken); // or read from your auth state
+  const { data: currentUser } = useAuthControllerGetMeQuery();
   return (
     <div className="p-6">
       <UserList currentUserId={currentUser?.id} />
