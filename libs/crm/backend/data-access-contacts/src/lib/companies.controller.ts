@@ -11,7 +11,7 @@ import {
   Req,
 } from '@nestjs/common';
 import {
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOperation,
@@ -30,7 +30,7 @@ interface AuthenticatedRequest {
 
 @ApiTags('Companies')
 @Controller('companies')
-@ApiBearerAuth('JWT-auth')
+@ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'Unauthorized' })
 @ApiForbiddenResponse({ description: 'Insufficient permissions' })
 export class CompaniesController {

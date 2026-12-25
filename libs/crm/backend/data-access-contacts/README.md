@@ -159,7 +159,7 @@ constructor(private contacts: ContactsService) {}
 
 ## REST Endpoints
 
-All endpoints require authentication (`@ApiBearerAuth('JWT-auth')`) and an RBAC permission via `@RequirePermission` (`@open-kingdom/shared-backend-util-rbac`).
+All endpoints require authentication (`@ApiCookieAuth()`) and an RBAC permission via `@RequirePermission` (`@open-kingdom/shared-backend-util-rbac`).
 
 ### Companies — `/companies`
 
