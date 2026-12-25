@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import {
   useAuthControllerLoginMutation,
-  useAuthControllerGetProfileQuery,
+  useAuthControllerGetMeQuery,
   useEmailControllerSendEmailMutation,
-  selectIsAuthenticated,
-  setToken,
-  logout,
+  type ProfileResponseDto,
 } from '@open-kingdom/shared-frontend-data-access-api-client';
 import { showSuccessNotification } from '@open-kingdom/shared-frontend-data-access-notifications';
 import {
@@ -101,7 +99,6 @@ function EmailForm() {
 }
 
 function LoginForm() {
-  const dispatch = useDispatch();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [login, { isLoading, error }] = useAuthControllerLoginMutation();
@@ -109,10 +106,8 @@ function LoginForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const result = await login({ loginDto: { email, password } }).unwrap();
-      if (result.access_token) {
-        dispatch(setToken(result.access_token));
-      }
+      // Sets the session cookie and refetches the current user
+      await login({ loginDto: { email, password } }).unwrap();
     } catch {
       // Error state handled by RTK Query
     }
@@ -161,54 +156,26 @@ function LoginForm() {
   );
 }
 
-function ProfileCard() {
-  const dispatch = useDispatch();
-  const {
-    data: profile,
-    isLoading,
-    error,
-  } = useAuthControllerGetProfileQuery();
+function ProfileMessage({ children }: { children: React.ReactNode }) {
+  return (
+    <Card className="max-w-md mx-auto mt-8">
+      <CardContent className="p-6">{children}</CardContent>
+    </Card>
+  );
+}
 
-  if (isLoading) {
-    return (
-      <Card className="max-w-md mx-auto mt-8">
-        <CardContent className="p-6">
-          <p className="text-muted-foreground">Loading...</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (error || !profile) {
-    return (
-      <Card className="max-w-md mx-auto mt-8">
-        <CardContent className="p-6">
-          <p className="text-destructive">Error loading profile</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
+function ProfileCard({ user }: { user: ProfileResponseDto }) {
   const fields = [
-    { label: 'ID', value: profile?.id },
-    { label: 'Email', value: profile?.email },
-    { label: 'First Name', value: profile?.firstName || 'N/A' },
-    { label: 'Last Name', value: profile?.lastName || 'N/A' },
+    { label: 'ID', value: user.id },
+    { label: 'Email', value: user.email },
+    { label: 'First Name', value: user.firstName || 'N/A' },
+    { label: 'Last Name', value: user.lastName || 'N/A' },
   ];
 
   return (
     <Card className="max-w-md mx-auto mt-8">
       <CardContent className="p-6">
-        <div className="flex justify-between items-center mb-4">
-          <h1 className="text-2xl font-bold text-foreground">Profile</h1>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => dispatch(logout())}
-          >
-            Logout
-          </Button>
-        </div>
+        <h1 className="text-2xl font-bold mb-4 text-foreground">Profile</h1>
         <div className="space-y-3">
           {fields.map(({ label, value }) => (
             <div key={label}>
@@ -224,12 +191,37 @@ function ProfileCard() {
   );
 }
 
-export default function Profile() {
-  const isLoggedIn = useSelector(selectIsAuthenticated);
+function Account() {
+  const { data: user, isLoading, error } = useAuthControllerGetMeQuery();
 
+  if (isLoading) {
+    return (
+      <ProfileMessage>
+        <p className="text-muted-foreground">Loading...</p>
+      </ProfileMessage>
+    );
+  }
+
+  // Checked before `user`: RTK Query keeps the last data after a failed refetch
+  if (error && 'status' in error && error.status === 401) {
+    return <LoginForm />;
+  }
+
+  if (error || !user) {
+    return (
+      <ProfileMessage>
+        <p className="text-destructive">Error loading profile</p>
+      </ProfileMessage>
+    );
+  }
+
+  return <ProfileCard user={user} />;
+}
+
+export default function Profile() {
   return (
     <>
-      {isLoggedIn ? <ProfileCard /> : <LoginForm />}
+      <Account />
       <EmailForm />
     </>
   );

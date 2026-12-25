@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import UserManagement from './user-management';
 
 jest.mock('@open-kingdom/shared-frontend-data-access-api-client', () => ({
-  useAuthControllerGetProfileQuery: jest.fn().mockReturnValue({
+  useAuthControllerGetMeQuery: jest.fn().mockReturnValue({
     data: { id: 1 },
   }),
 }));
