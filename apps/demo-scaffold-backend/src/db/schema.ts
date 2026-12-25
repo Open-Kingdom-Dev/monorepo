@@ -2,6 +2,7 @@
 // Import and re-export all schemas used by this app
 
 export { users } from '@open-kingdom/shared-backend-data-access-users';
+export { sessions } from '@open-kingdom/shared-backend-feature-authentication';
 export {
   roles,
   permissions,

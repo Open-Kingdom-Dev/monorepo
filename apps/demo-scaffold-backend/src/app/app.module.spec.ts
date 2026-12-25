@@ -1,21 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Test, TestingModule } from '@nestjs/testing';
-import {
-  createConfigService,
-  nodeEnvAdapter,
-} from '@open-kingdom/shared-poly-util-env-config';
-
 import { AppModule } from './app.module';
-
-const envKeys = ['JWT_SECRET', 'JWT_EXPIRES_IN'] as const;
-const configService = createConfigService(envKeys, nodeEnvAdapter);
 
 jest.mock('@open-kingdom/demo-scaffold-backend-feature-root-schema', () => ({
   OpenKingdomFeatureRootSchemaModule: class MockFeatureRootSchemaModule {},
 }));
 
 jest.mock('@open-kingdom/shared-backend-feature-authentication', () => {
-  class MockJwtAuthGuard {
+  class MockSessionAuthGuard {
     canActivate() {
       return true;
     }
@@ -30,7 +22,7 @@ jest.mock('@open-kingdom/shared-backend-feature-authentication', () => {
         exports: [],
       }),
     },
-    JwtAuthGuard: MockJwtAuthGuard,
+    SessionAuthGuard: MockSessionAuthGuard,
   };
 });
 
@@ -213,14 +205,16 @@ describe('assembling the application', () => {
     expect(providers).toBeDefined();
   });
 
-  it('configures authentication with the environment settings', () => {
+  it('configures session lifetimes, 30 minutes idle and 12 hours in total by default', () => {
     const {
       OpenKingdomFeatureBackendAuthModule,
     } = require('@open-kingdom/shared-backend-feature-authentication');
 
     expect(OpenKingdomFeatureBackendAuthModule.forRoot).toHaveBeenCalledWith({
-      jwtSecret: configService.get('JWT_SECRET', 'your-secret-key-here'),
-      jwtExpiresIn: configService.get('JWT_EXPIRES_IN', '1h'),
+      session: {
+        idleTimeoutMs: 30 * 60 * 1000,
+        absoluteLifetimeMs: 12 * 60 * 60 * 1000,
+      },
     });
   });
 });
