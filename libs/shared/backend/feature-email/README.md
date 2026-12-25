@@ -148,7 +148,7 @@ Sends an email using the configured provider.
 
 The request body must contain `to` (a single recipient address string), `subject` (string), and `body` (plain text string). On success the response is `201 Created` with `success: true` and a `messageId` string. On failure the response contains `success: false` and an `error` string describing the failure.
 
-This endpoint does not enforce authentication itself. If `JwtAuthGuard` is registered globally via `APP_GUARD`, add `@Public()` if this endpoint needs to be publicly accessible.
+This endpoint does not enforce authentication itself. If `SessionAuthGuard` is registered globally via `APP_GUARD`, add `@Public()` if this endpoint needs to be publicly accessible.
 
 ---
 
