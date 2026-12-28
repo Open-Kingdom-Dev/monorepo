@@ -7,14 +7,11 @@ export interface SessionOptions {
   idleTimeoutMs: number;
   /** A session ends this long after login, however active. Default: 12 hours. */
   absoluteLifetimeMs: number;
-  /** Default: `ok_session`. */
-  cookieName: string;
 }
 
 export const DEFAULT_SESSION_OPTIONS: SessionOptions = {
   idleTimeoutMs: 30 * MINUTE_MS,
   absoluteLifetimeMs: 12 * 60 * MINUTE_MS,
-  cookieName: 'ok_session',
 };
 
 /**
@@ -30,7 +27,6 @@ export function resolveSessionOptions(
       options.idleTimeoutMs ?? DEFAULT_SESSION_OPTIONS.idleTimeoutMs,
     absoluteLifetimeMs:
       options.absoluteLifetimeMs ?? DEFAULT_SESSION_OPTIONS.absoluteLifetimeMs,
-    cookieName: options.cookieName ?? DEFAULT_SESSION_OPTIONS.cookieName,
   };
 
   for (const key of ['idleTimeoutMs', 'absoluteLifetimeMs'] as const) {

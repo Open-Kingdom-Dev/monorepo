@@ -14,6 +14,12 @@ export function readCookie(
   return undefined;
 }
 
+/**
+ * Browsers accept a `__Host-` cookie only from this exact host, so another
+ * subdomain can't set one that shadows the real session.
+ */
+export const SESSION_COOKIE_NAME = '__Host-ok_session';
+
 /** `Secure` cookies also work on http://localhost, except in Safari. */
 export const SESSION_COOKIE_OPTIONS: CookieOptions = {
   httpOnly: true,

@@ -155,7 +155,7 @@ describe('server sessions', () => {
     expect(response.status).toBe(204);
     expect(await response.text()).toBe('');
     const attributes = (response.headers.get('set-cookie') ?? '').split('; ');
-    expect(attributes[0]).toMatch(/^ok_session=[\w-]{43}$/);
+    expect(attributes[0]).toMatch(/^__Host-ok_session=[\w-]{43}$/);
     expect(attributes).toEqual(
       expect.arrayContaining(['HttpOnly', 'Secure', 'SameSite=Lax', 'Path=/'])
     );
@@ -200,7 +200,7 @@ describe('server sessions', () => {
 
   it('rejects a missing or unknown session, but leaves public routes open', async () => {
     expect((await me()).status).toBe(401);
-    expect((await me('ok_session=made-up')).status).toBe(401);
+    expect((await me('__Host-ok_session=made-up')).status).toBe(401);
     expect((await fetch(`${baseUrl}/open`)).status).toBe(200);
   });
 
@@ -208,7 +208,7 @@ describe('server sessions', () => {
     await signIn();
 
     const [{ idHash }] = storedSessions();
-    expect((await me(`ok_session=${idHash}`)).status).toBe(401);
+    expect((await me(`__Host-ok_session=${idHash}`)).status).toBe(401);
   });
 
   it('issues a new ID on every login and ends the one the browser had', async () => {
