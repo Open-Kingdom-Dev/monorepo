@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import {
-  useAuthControllerLoginMutation,
   useAuthControllerGetMeQuery,
   useEmailControllerSendEmailMutation,
   type ProfileResponseDto,
@@ -14,6 +13,7 @@ import {
   Card,
   CardContent,
 } from '@open-kingdom/shared-frontend-ui-primitives';
+import { RequireSession } from '../components/require-session';
 
 function EmailForm() {
   const dispatch = useDispatch();
@@ -98,72 +98,6 @@ function EmailForm() {
   );
 }
 
-function LoginForm() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [login, { isLoading, error }] = useAuthControllerLoginMutation();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      // Sets the session cookie and refetches the current user
-      await login({ loginDto: { email, password } }).unwrap();
-    } catch {
-      // Error state handled by RTK Query
-    }
-  };
-
-  return (
-    <Card className="max-w-md mx-auto mt-8">
-      <CardContent className="p-6">
-        <h1 className="text-2xl font-bold mb-4 text-foreground">Login</h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <Label htmlFor="email" className="mb-1">
-              Email
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@gmail.com"
-              required
-            />
-          </div>
-          <div>
-            <Label htmlFor="password" className="mb-1">
-              Password
-            </Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="admin"
-              required
-            />
-          </div>
-          {error && (
-            <p className="text-destructive text-sm">Invalid credentials</p>
-          )}
-          <Button type="submit" disabled={isLoading} className="w-full">
-            {isLoading ? 'Logging in...' : 'Login'}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
-  );
-}
-
-function ProfileMessage({ children }: { children: React.ReactNode }) {
-  return (
-    <Card className="max-w-md mx-auto mt-8">
-      <CardContent className="p-6">{children}</CardContent>
-    </Card>
-  );
-}
-
 function ProfileCard({ user }: { user: ProfileResponseDto }) {
   const fields = [
     { label: 'ID', value: user.id },
@@ -192,26 +126,15 @@ function ProfileCard({ user }: { user: ProfileResponseDto }) {
 }
 
 function Account() {
-  const { data: user, isLoading, error } = useAuthControllerGetMeQuery();
-
-  if (isLoading) {
-    return (
-      <ProfileMessage>
-        <p className="text-muted-foreground">Loading...</p>
-      </ProfileMessage>
-    );
-  }
-
-  // Checked before `user`: RTK Query keeps the last data after a failed refetch
-  if (error && 'status' in error && error.status === 401) {
-    return <LoginForm />;
-  }
+  const { data: user, error } = useAuthControllerGetMeQuery();
 
   if (error || !user) {
     return (
-      <ProfileMessage>
-        <p className="text-destructive">Error loading profile</p>
-      </ProfileMessage>
+      <Card className="max-w-md mx-auto mt-8">
+        <CardContent className="p-6">
+          <p className="text-destructive">Error loading profile</p>
+        </CardContent>
+      </Card>
     );
   }
 
@@ -221,7 +144,9 @@ function Account() {
 export default function Profile() {
   return (
     <>
-      <Account />
+      <RequireSession>
+        <Account />
+      </RequireSession>
       <EmailForm />
     </>
   );

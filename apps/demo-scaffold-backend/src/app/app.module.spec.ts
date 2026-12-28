@@ -205,16 +205,44 @@ describe('assembling the application', () => {
     expect(providers).toBeDefined();
   });
 
-  it('configures session lifetimes, 30 minutes idle and 12 hours in total by default', () => {
-    const {
-      OpenKingdomFeatureBackendAuthModule,
-    } = require('@open-kingdom/shared-backend-feature-authentication');
+  describe('session lifetimes', () => {
+    const originalEnv = process.env;
 
-    expect(OpenKingdomFeatureBackendAuthModule.forRoot).toHaveBeenCalledWith({
-      session: {
-        idleTimeoutMs: 30 * 60 * 1000,
-        absoluteLifetimeMs: 12 * 60 * 60 * 1000,
-      },
+    afterEach(() => {
+      process.env = originalEnv;
+    });
+
+    function sessionOptionsWith(env: Record<string, string>) {
+      process.env = { ...originalEnv, ...env };
+      let session: unknown;
+      jest.isolateModules(() => {
+        require('./app.module');
+        const { OpenKingdomFeatureBackendAuthModule } = jest.requireMock(
+          '@open-kingdom/shared-backend-feature-authentication'
+        );
+        session =
+          OpenKingdomFeatureBackendAuthModule.forRoot.mock.lastCall[0].session;
+      });
+      return session;
+    }
+
+    it('come from the environment', () => {
+      expect(
+        sessionOptionsWith({
+          SESSION_IDLE_TIMEOUT_MINUTES: '5',
+          SESSION_LIFETIME_HOURS: '2',
+        })
+      ).toEqual({
+        idleTimeoutMs: 5 * 60 * 1000,
+        absoluteLifetimeMs: 2 * 60 * 60 * 1000,
+      });
+    });
+
+    it('are left to the library when unset', () => {
+      expect(sessionOptionsWith({})).toEqual({
+        idleTimeoutMs: undefined,
+        absoluteLifetimeMs: undefined,
+      });
     });
   });
 });
