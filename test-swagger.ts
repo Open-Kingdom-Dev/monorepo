@@ -1,19 +1,17 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './apps/demo-scaffold-backend/src/app/app.module';
+import {
+  createSwaggerConfig,
+  globalPrefix,
+} from './apps/demo-scaffold-backend/src/config/swagger.config';
 
 async function test() {
   console.log('Creating Nest app...');
   const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix('api');
-  const config = new DocumentBuilder()
-    .setTitle('Demo scaffold API')
-    .setDescription('API support for the demo scaffold application')
-    .setVersion('1.0')
-    .addTag('demo-scaffold')
-    .addCookieAuth('ok_session')
-    .build();
+  app.setGlobalPrefix(globalPrefix);
+  const config = createSwaggerConfig().build();
   try {
     console.log('Generating Swagger document...');
     const document = SwaggerModule.createDocument(app, config);
