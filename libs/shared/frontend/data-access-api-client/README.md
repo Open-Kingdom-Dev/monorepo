@@ -96,7 +96,7 @@ These exports are gone, with no replacement needed: `authSlice`, `AuthKey`, `Aut
 
 - `selectIsAuthenticated` → `useAuthControllerGetMeQuery()`, as above.
 - `useAuthControllerGetProfileQuery` still works, but `useAuthControllerGetMeQuery` needs no permission.
-- Apps that used `storagePersistence(localStorage)` leave an unused `token` key (or the custom key) behind. It can be removed.
+- Apps that used `storagePersistence(localStorage)` leave an unused `token` key (or the custom key) behind. Remove it at startup, as the demo's `store.config.ts` does.
 
 ### Injecting endpoints (generated pattern)
 

@@ -194,7 +194,7 @@
             "description": "List of invitations"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           }
         },
         "security": [
@@ -231,7 +231,7 @@
             "description": "User already exists or pending invitation exists"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "502": {
             "description": "Email delivery failed — invitation rolled back"
@@ -341,7 +341,7 @@
             "description": "Invitation cancelled successfully"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "404": {
             "description": "Invitation not found"
@@ -368,7 +368,7 @@
             "description": "List of users"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           }
         },
         "security": [
@@ -401,7 +401,7 @@
             "description": "User found"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "404": {
             "description": "User not found"
@@ -435,7 +435,7 @@
             "description": "User deleted successfully"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Cannot delete your own account"
@@ -464,7 +464,7 @@
             "description": "List of roles"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -501,7 +501,7 @@
             "description": "Role name already exists"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -536,7 +536,7 @@
             "description": "Role found"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -585,7 +585,7 @@
             "description": "Cannot rename a system role"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -624,7 +624,7 @@
             "description": "Cannot delete system role or role with assigned users"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -662,7 +662,7 @@
             "description": "List of permissions for the role"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -706,7 +706,7 @@
             "description": "Permissions updated"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -735,7 +735,7 @@
             "description": "List of permissions"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -772,7 +772,7 @@
             "description": "Permission already exists"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -807,7 +807,7 @@
             "description": "Permission found"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -846,7 +846,7 @@
             "description": "Cannot delete permission assigned to roles"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -884,7 +884,7 @@
             "description": "List of roles assigned to the user"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -928,7 +928,7 @@
             "description": "Roles updated"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -971,7 +971,7 @@
             "description": "Role assigned"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -1014,7 +1014,7 @@
             "description": "Role removed"
           },
           "401": {
-            "description": "Unauthorized - Invalid or missing JWT token"
+            "description": "Unauthorized - Missing, unknown or expired session"
           },
           "403": {
             "description": "Insufficient permissions"
@@ -3878,7 +3878,7 @@
       "cookie": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "ok_session"
+        "name": "__Host-ok_session"
       }
     },
     "schemas": {
