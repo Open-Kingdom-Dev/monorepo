@@ -19,9 +19,9 @@ describe('OpenKingdomFeatureBackendAuthModule', () => {
   });
 
   it('keeps the defaults for options left out', () => {
-    expect(sessionOptions({ session: { cookieName: 'app' } })).toEqual({
+    expect(sessionOptions({ session: { idleTimeoutMs: 1000 } })).toEqual({
       ...DEFAULT_SESSION_OPTIONS,
-      cookieName: 'app',
+      idleTimeoutMs: 1000,
     });
   });
 
