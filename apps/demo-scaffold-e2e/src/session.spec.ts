@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 import { ProfilePage } from './pages/ProfilePage';
+import { UserManagementPage } from './pages/UserManagementPage';
 import { routeApiToBackend } from './utils';
 
 test.describe('signing in', () => {
@@ -32,7 +33,7 @@ test.describe('signing in', () => {
     await expect(page.getByText('admin@admin.com')).toBeVisible();
 
     const session = (await context.cookies()).find(
-      (cookie) => cookie.name === 'ok_session'
+      (cookie) => cookie.name === '__Host-ok_session'
     );
     expect(session).toMatchObject({
       httpOnly: true,
@@ -56,6 +57,21 @@ test.describe('signing in', () => {
     await page.waitForTimeout(1500);
     expect(meStatuses).toEqual([401]);
     await expect(page.locator('[data-testid="notification"]')).toHaveCount(0);
+  });
+
+  test('asks for login on pages that need a session, then opens them', async ({
+    page,
+  }) => {
+    await page.goto('/crm');
+    await expect(profile.getLoginHeading()).toBeVisible();
+
+    const users = new UserManagementPage(page);
+    await users.goto();
+    await expect(profile.getLoginHeading()).toBeVisible();
+
+    await profile.login('admin@admin.com', 'admin');
+    await expect(users.getInviteButton()).toBeVisible();
+    await expect(profile.getLoginHeading()).toBeHidden();
   });
 
   test('stays on login after a wrong password', async ({ page }) => {

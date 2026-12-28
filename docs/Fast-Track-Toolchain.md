@@ -124,7 +124,7 @@ Every `items/*.md` uses the same sections so any LLM can execute it:
 6. **Done when** — checks that must pass, e2e happy paths that must exist.
 7. **Gap handling** — known gaps and what to do (build locally + issue).
 8. **Depends on / parallel-safe with** — for the orchestrator's scheduling.
-9. **Reference code** — which `demo-scaffold` files are **patterns to follow** and which are **showcase-only, never copy** (e.g. `localStorage` token persistence, `catFactsApi`, routes for the external-service stand-ins, the hand-written route list). If a file isn't listed, the agent asks the item's spec rather than copying it from the demo.
+9. **Reference code** — which `demo-scaffold` files are **patterns to follow** and which are **showcase-only, never copy** (e.g. `catFactsApi`, routes for the external-service stand-ins, the hand-written route list). If a file isn't listed, the agent asks the item's spec rather than copying it from the demo.
 
 ### 5.4 Orchestration rules
 
