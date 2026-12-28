@@ -1,4 +1,3 @@
-/* eslint-disable @nx/enforce-module-boundaries -- static imports for app module */
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import {
@@ -76,16 +75,25 @@ function getEmailModule() {
   }
 }
 
+/** Undefined when unset, so the library's default applies. */
+function durationFromEnv(
+  key: 'SESSION_IDLE_TIMEOUT_MINUTES' | 'SESSION_LIFETIME_HOURS',
+  unitMs: number
+): number | undefined {
+  const value = configService.get(key);
+  return value === undefined ? undefined : Number(value) * unitMs;
+}
+
 @Module({
   imports: [
     OpenKingdomFeatureRootSchemaModule,
     OpenKingdomFeatureBackendAuthModule.forRoot({
       session: {
-        idleTimeoutMs:
-          Number(configService.get('SESSION_IDLE_TIMEOUT_MINUTES', '30')) *
-          60_000,
-        absoluteLifetimeMs:
-          Number(configService.get('SESSION_LIFETIME_HOURS', '12')) * 3_600_000,
+        idleTimeoutMs: durationFromEnv('SESSION_IDLE_TIMEOUT_MINUTES', 60_000),
+        absoluteLifetimeMs: durationFromEnv(
+          'SESSION_LIFETIME_HOURS',
+          3_600_000
+        ),
       },
     }),
     getEmailModule(),
