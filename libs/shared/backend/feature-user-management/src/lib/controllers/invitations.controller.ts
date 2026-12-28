@@ -45,7 +45,7 @@ export class InvitationsController {
     description: 'List of invitations',
   })
   @ApiUnauthorizedResponse({
-    description: 'Unauthorized - Invalid or missing JWT token',
+    description: 'Unauthorized - Missing, unknown or expired session',
   })
   async findAll() {
     return this.invitationsService.findAll();
@@ -71,7 +71,7 @@ export class InvitationsController {
     description: 'Email delivery failed — invitation rolled back',
   })
   @ApiUnauthorizedResponse({
-    description: 'Unauthorized - Invalid or missing JWT token',
+    description: 'Unauthorized - Missing, unknown or expired session',
   })
   async invite(
     @Body() dto: InviteUserDto,
@@ -148,7 +148,7 @@ export class InvitationsController {
     description: 'Invitation not found',
   })
   @ApiUnauthorizedResponse({
-    description: 'Unauthorized - Invalid or missing JWT token',
+    description: 'Unauthorized - Missing, unknown or expired session',
   })
   async cancel(@Param('id', ParseIntPipe) id: number) {
     await this.invitationsService.cancel(id);

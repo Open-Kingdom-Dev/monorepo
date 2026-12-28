@@ -153,7 +153,7 @@ Exported from the module: `InvitationsService`, `UserManagementService`.
 
 ## REST Endpoints
 
-All authenticated endpoints require a JWT Bearer token. The `UsersController` applies `AuthGuard('jwt')` at the controller level. The `InvitationsController` applies `AuthGuard('jwt')` per-route.
+Endpoints marked Required need a signed-in user. This package doesn't apply an authentication guard itself: register `SessionAuthGuard` as `APP_GUARD` (see `feature-authentication`).
 
 ### Users
 
