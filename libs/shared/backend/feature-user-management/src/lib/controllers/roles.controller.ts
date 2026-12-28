@@ -29,7 +29,7 @@ import { CreateRoleDto, UpdateRoleDto, SetRolePermissionsDto } from '../dto';
 @Controller('roles')
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({
-  description: 'Unauthorized - Invalid or missing JWT token',
+  description: 'Unauthorized - Missing, unknown or expired session',
 })
 @ApiForbiddenResponse({ description: 'Insufficient permissions' })
 export class RolesController {
