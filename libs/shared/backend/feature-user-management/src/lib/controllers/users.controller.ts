@@ -24,7 +24,7 @@ import type { AuthenticatedRequest } from '../types';
 @Controller('users')
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({
-  description: 'Unauthorized - Invalid or missing JWT token',
+  description: 'Unauthorized - Missing, unknown or expired session',
 })
 export class UsersController {
   constructor(private readonly userManagementService: UserManagementService) {}
