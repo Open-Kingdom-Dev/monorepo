@@ -14,6 +14,7 @@ Email and password sign-in with server-side sessions. The browser holds only an 
 | `AuthenticationService`               | `class`     | `validateUser`, `login`, `authenticate` (see below).                                         |
 | `SessionsService`                     | `class`     | `create`, `findActive` and `delete` sessions by ID.                                          |
 | `sessions`, `createSessionsSchema`    | schema      | The Drizzle table, and its factory for a table-name prefix. Types: `Session`, `NewSession`.  |
+| `SESSION_COOKIE_NAME`                 | `string`    | Name of the session cookie, for API docs and tests.                                          |
 | `AuthModuleOptions`, `SessionOptions` | `interface` | Configuration types.                                                                         |
 
 ---
@@ -43,11 +44,10 @@ Register `PermissionGuard` from `util-rbac` after `SessionAuthGuard`; it adds `r
 
 ### `SessionOptions`
 
-| Option               | Default        | Description                                           |
-| -------------------- | -------------- | ----------------------------------------------------- |
-| `idleTimeoutMs`      | 30 minutes     | A session unused for this long ends.                  |
-| `absoluteLifetimeMs` | 12 hours       | A session ends this long after login, however active. |
-| `cookieName`         | `'ok_session'` | Name of the session cookie.                           |
+| Option               | Default    | Description                                           |
+| -------------------- | ---------- | ----------------------------------------------------- |
+| `idleTimeoutMs`      | 30 minutes | A session unused for this long ends.                  |
+| `absoluteLifetimeMs` | 12 hours   | A session ends this long after login, however active. |
 
 `forRoot()` throws if a duration isn't a positive number.
 
@@ -69,7 +69,7 @@ Register `PermissionGuard` from `util-rbac` after `SessionAuthGuard`; it adds `r
 - Every login issues a new ID. A session the browser already had is deleted.
 - Each request loads the session and re-reads the user, so role changes and deletions apply on the next request.
 - Last-seen is written at most once a minute. Expired sessions are deleted when used, and all of them at the next login.
-- The cookie is `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`. The app and API must share one origin.
+- The cookie is `__Host-ok_session`: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`. The app and API must share one origin, and other subdomains can't set or shadow the cookie.
 - `Secure` cookies work on `http://localhost` in Chrome and Firefox, but not in Safari.
 
 This package has no CSRF token ([#229](https://github.com/Open-Kingdom-Dev/monorepo/issues/229)) or logout endpoint ([#230](https://github.com/Open-Kingdom-Dev/monorepo/issues/230)) yet.
