@@ -14,6 +14,7 @@ A NestJS module providing `UsersService` for User entity persistence via Drizzle
 | `users`                                   | `BetterSQLite3Table` | Drizzle table definition for the `users` table.                            |
 | `UsersTableName`                          | `string`             | The literal string `'users'`. Used when constructing typed schema objects. |
 | `User`                                    | `type`               | TypeScript type inferred from `users.$inferSelect`.                        |
+| `UserWithoutPassword`                     | `type`               | `User` without `password`, safe to return to clients.                      |
 | `NewUser`                                 | `type`               | TypeScript type inferred from `users.$inferInsert`.                        |
 
 ---

@@ -34,4 +34,5 @@ export type UsersSchema = ReturnType<typeof createUsersSchema>;
 export const { users } = createUsersSchema();
 
 export type User = typeof users.$inferSelect;
+export type UserWithoutPassword = Omit<User, 'password'>;
 export type NewUser = typeof users.$inferInsert;
