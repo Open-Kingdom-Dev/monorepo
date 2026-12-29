@@ -153,7 +153,7 @@ Exported from the module: `InvitationsService`, `UserManagementService`.
 
 ## REST Endpoints
 
-All authenticated endpoints require a JWT Bearer token. The `UsersController` applies `AuthGuard('jwt')` at the controller level. The `InvitationsController` applies `AuthGuard('jwt')` per-route.
+Endpoints marked Required need a signed-in user. This package doesn't apply an authentication guard itself: register `SessionAuthGuard` as `APP_GUARD` (see `feature-authentication`).
 
 ### Users
 
@@ -237,7 +237,7 @@ DatabaseSetupModule.register({
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { DatabaseSetupModule } from '@open-kingdom/shared-backend-data-access-database-setup';
-import { OpenKingdomFeatureBackendAuthModule, JwtAuthGuard } from '@open-kingdom/shared-backend-feature-authentication';
+import { OpenKingdomFeatureBackendAuthModule, SessionAuthGuard, sessions } from '@open-kingdom/shared-backend-feature-authentication';
 import { EmailModule } from '@open-kingdom/shared-backend-feature-email';
 import { FeatureUserManagementModule } from '@open-kingdom/shared-backend-feature-user-management';
 import { users } from '@open-kingdom/shared-backend-data-access-users';
@@ -246,13 +246,11 @@ import { invitations, userRoles } from '@open-kingdom/shared-backend-feature-use
 @Module({
   imports: [
     DatabaseSetupModule.register({
-      schema: { users, invitations, userRoles },
+      schema: { users, sessions, invitations, userRoles },
       filename: process.env['DB_FILENAME'] ?? 'app.db',
       pragmas: { journal_mode: 'WAL', foreign_keys: 'ON' },
     }),
-    OpenKingdomFeatureBackendAuthModule.forRoot({
-      jwtSecret: process.env['JWT_SECRET']!,
-    }),
+    OpenKingdomFeatureBackendAuthModule.forRoot(),
     EmailModule.forRoot({
       provider: 'gmail',
       config: {
@@ -267,7 +265,7 @@ import { invitations, userRoles } from '@open-kingdom/shared-backend-feature-use
       invitationExpiryDays: 7,
     }),
   ],
-  providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
+  providers: [{ provide: APP_GUARD, useClass: SessionAuthGuard }],
 })
 export class AppModule {}
 ```

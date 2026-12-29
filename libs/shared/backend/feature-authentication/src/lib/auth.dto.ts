@@ -18,14 +18,6 @@ export class LoginDto {
   password: string | undefined;
 }
 
-export class LoginResponseDto {
-  @ApiProperty({
-    description: 'JWT access token',
-    example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
-  })
-  access_token!: string;
-}
-
 export class ProfileResponseDto {
   @ApiProperty({
     description: 'User ID',

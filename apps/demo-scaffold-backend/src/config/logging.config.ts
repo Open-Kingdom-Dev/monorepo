@@ -5,5 +5,12 @@ export const loggingConfig: LineOptions = {
   app: 'demo-scaffold-backend',
   project: 'open-kingdom',
   env: process.env['NODE_ENV'] ?? 'development',
-  redact: ['password', '*.password', 'token', '*.token', 'authorization'],
+  redact: [
+    'password',
+    '*.password',
+    'token',
+    '*.token',
+    'authorization',
+    'cookie',
+  ],
 };

@@ -104,7 +104,7 @@ export type NewMyRecord = typeof myTable.$inferInsert;
 
 ```typescript
 // In AppModule providers:
-{ provide: APP_GUARD, useClass: JwtAuthGuard }
+{ provide: APP_GUARD, useClass: SessionAuthGuard }
 ```
 
 ### Marking a Route as Public
@@ -170,11 +170,11 @@ Use `ConfigService` from `@open-kingdom/shared-poly-util-env-config`:
 ```typescript
 import { createConfigService, nodeEnvAdapter } from '@open-kingdom/shared-poly-util-env-config';
 
-const config = createConfigService(['PORT', 'JWT_SECRET', 'GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET', 'GMAIL_REFRESH_TOKEN'] as const, nodeEnvAdapter);
+const config = createConfigService(['PORT', 'INVITATION_TOKEN_SECRET', 'GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET', 'GMAIL_REFRESH_TOKEN'] as const, nodeEnvAdapter);
 
 // In module bootstrap (main.ts):
 const port = config.get('PORT', '3000');
-const jwtSecret = config.getOrThrow('JWT_SECRET');
+const invitationTokenSecret = config.getOrThrow('INVITATION_TOKEN_SECRET');
 ```
 
 ## API Documentation
@@ -184,6 +184,6 @@ All controllers and their DTOs should use `@nestjs/swagger` decorators:
 - `@ApiTags('tag-name')` on controller
 - `@ApiOperation({ summary: '...' })` on each endpoint
 - `@ApiResponse({ status: 200, type: ResponseDto })` for typed responses
-- `@ApiBearerAuth()` on protected endpoints
+- `@ApiCookieAuth()` on protected endpoints
 
 Generate OpenAPI spec: `npm run swagger:generate-all`

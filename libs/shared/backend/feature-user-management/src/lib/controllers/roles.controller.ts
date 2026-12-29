@@ -12,7 +12,7 @@ import {
 import {
   ApiTags,
   ApiOperation,
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiResponse,
   ApiBody,
   ApiNotFoundResponse,
@@ -27,9 +27,9 @@ import { CreateRoleDto, UpdateRoleDto, SetRolePermissionsDto } from '../dto';
 
 @ApiTags('Roles')
 @Controller('roles')
-@ApiBearerAuth('JWT-auth')
+@ApiCookieAuth()
 @ApiUnauthorizedResponse({
-  description: 'Unauthorized - Invalid or missing JWT token',
+  description: 'Unauthorized - Missing, unknown or expired session',
 })
 @ApiForbiddenResponse({ description: 'Insufficient permissions' })
 export class RolesController {

@@ -15,7 +15,7 @@ The OpenKingdom monorepo is a full-stack enterprise application toolkit. It prov
 
 Existing libraries that must NOT be reimplemented:
 
-- Auth: `shared-backend-feature-authentication` (Passport JWT/local)
+- Auth: `shared-backend-feature-authentication` (server sessions, Passport local)
 - User management: `shared-backend-feature-user-management`, `shared-backend-data-access-users`
 - Database setup: `shared-backend-data-access-database-setup`
 - Email: `shared-backend-feature-email`
@@ -117,7 +117,7 @@ This is a first-class concern — flag in both directions:
 
 - Hardcoded `DB_TAG` string (`'DB'` or `'DB_DEV'`) — always import `DB_TAG` from `shared-poly-util-constants`
 - `EmailModule` registered more than once — it is `global: true`, register once in `AppModule` only
-- `JwtAuthGuard` registered per-module rather than globally via `APP_GUARD`
+- `SessionAuthGuard` registered per-module rather than globally via `APP_GUARD`
 - A new `createApi()` instance for backend endpoints — always use `baseApi.injectEndpoints()`
 - `DatabaseSetupModule.register()` called outside the root schema module
 - Tailwind hardcoded hex values — always use semantic token classes (`bg-primary`, `text-foreground`, etc.)
@@ -130,8 +130,8 @@ Flag any of the following:
 - XSS (`dangerouslySetInnerHTML` with unescaped user input)
 - Command injection (shell exec with user-controlled strings)
 - Secrets committed to source (API keys, tokens, passwords in code or config files)
-- JWT secrets hardcoded rather than read from env via `ConfigService`
-- Missing `@Public()` decorator on endpoints that should be public, or missing `JwtAuthGuard` on protected ones
+- Secrets hardcoded rather than read from env via `ConfigService`
+- Missing `@Public()` decorator on endpoints that should be public, or missing `SessionAuthGuard` on protected ones
 
 ## How to Conduct a Review
 

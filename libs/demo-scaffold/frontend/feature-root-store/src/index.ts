@@ -15,10 +15,6 @@ import {
   ApiKey,
   apiReducer,
   apiMiddleware,
-  AuthKey,
-  authReducer,
-  createAuthListenerMiddleware,
-  createAuthHydrationMiddleware,
 } from '@open-kingdom/shared-frontend-data-access-api-client';
 import { createReduxRTKErrorMiddleware } from '@open-kingdom/shared-frontend-feature-error-autologger';
 import {
@@ -34,12 +30,20 @@ export const createRootStore = () => {
     shouldHandle: (action: unknown) => {
       // Do not notify or log condition errors (aborted queries/mutations)
       const act = action as {
-        meta?: { condition?: boolean };
+        meta?: { condition?: boolean; arg?: { endpointName?: string } };
         error?: { name?: string };
+        payload?: { status?: unknown };
       };
       if (
         act?.meta?.condition === true ||
         act?.error?.name === 'ConditionError'
+      ) {
+        return false;
+      }
+      // A 401 from /auth/me is how the app learns it is signed out, not an error
+      if (
+        act?.meta?.arg?.endpointName === 'authControllerGetMe' &&
+        act?.payload?.status === 401
       ) {
         return false;
       }
@@ -52,7 +56,6 @@ export const createRootStore = () => {
       [LoggerKey]: loggerReducer,
       [NotificationKey]: notificationReducer,
       [ApiKey]: apiReducer,
-      [AuthKey]: authReducer,
       [CatFactsApiKey]: catFactsApiReducer,
     },
     middleware: (getDefaultMiddleware) =>
@@ -63,10 +66,8 @@ export const createRootStore = () => {
       })
         .prepend(createConsoleLoggerMiddleware())
         .prepend(createHttpLoggerMiddleware())
-        .prepend(createAuthHydrationMiddleware())
         .concat(apiMiddleware)
         .concat(catFactsApiMiddleware)
-        .concat(createAuthListenerMiddleware())
         .concat(rtkErrorMiddleware),
   });
 };

@@ -38,6 +38,9 @@
       "path": "../../../shared/backend/feature-user-management/tsconfig.lib.json"
     },
     {
+      "path": "../../../shared/backend/feature-authentication/tsconfig.lib.json"
+    },
+    {
       "path": "../../../shared/backend/data-access-users/tsconfig.lib.json"
     },
     {

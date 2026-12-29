@@ -20,7 +20,6 @@ The store produced by `createRootStore()` has the following reducer keys:
 | `'notifications'` (`NotificationKey`) | `shared-frontend-data-access-notifications` | UI notification queue           |
 | `'datagrid'` (`DataGridKey`)          | `shared-frontend-ui-datagrid`               | AG Grid persisted state         |
 | `'api'` (`ApiKey`)                    | `shared-frontend-data-access-api-client`    | RTK Query cache for backend API |
-| `'auth'` (`AuthKey`)                  | `shared-frontend-data-access-api-client`    | JWT token and user identity     |
 | `'catFactsApi'` (`CatFactsApiKey`)    | `shared-frontend-data-access-external-api`  | External API RTK Query cache    |
 
 ## Middleware Stack
@@ -29,11 +28,9 @@ Registered in order (prepended middleware runs first):
 
 1. `createConsoleLoggerMiddleware()` — intercepts `console.log/warn/error` → dispatches to logger slice
 2. `createHttpLoggerMiddleware()` — forwards log entries to server HTTP endpoint
-3. `createAuthHydrationMiddleware()` — rehydrates JWT token from `localStorage` on startup
-4. `apiMiddleware` — RTK Query cache management for backend API
-5. `catFactsApiMiddleware` — RTK Query cache management for external API
-6. `createAuthListenerMiddleware()` — persists token changes to `localStorage`
-7. `createReduxRTKErrorMiddleware({ logAction, notifyAction })` — captures RTK errors, logs them and triggers error notifications
+3. `apiMiddleware` — RTK Query cache management for backend API
+4. `catFactsApiMiddleware` — RTK Query cache management for external API
+5. `createReduxRTKErrorMiddleware({ logAction, notifyAction })` — captures RTK errors, logs them and triggers error notifications. Ignores a 401 from `/auth/me`, which only means signed out
 
 ## Usage
 
@@ -68,7 +65,7 @@ When building a new application, create a new store module and compose the slice
 
 ```typescript
 import { configureStore } from '@reduxjs/toolkit';
-import { ApiKey, apiReducer, apiMiddleware, AuthKey, authReducer, createAuthListenerMiddleware, createAuthHydrationMiddleware } from '@open-kingdom/shared-frontend-data-access-api-client';
+import { ApiKey, apiReducer, apiMiddleware } from '@open-kingdom/shared-frontend-data-access-api-client';
 import { LoggerKey, loggerReducer, createConsoleLoggerMiddleware } from '@open-kingdom/shared-frontend-data-access-logger';
 import { NotificationKey, notificationReducer } from '@open-kingdom/shared-frontend-data-access-notifications';
 
@@ -78,10 +75,9 @@ export const createRootStore = () =>
       [LoggerKey]: loggerReducer,
       [NotificationKey]: notificationReducer,
       [ApiKey]: apiReducer,
-      [AuthKey]: authReducer,
       // add your feature slices here
     },
-    middleware: (getDefault) => getDefault().prepend(createConsoleLoggerMiddleware()).prepend(createAuthHydrationMiddleware()).concat(apiMiddleware).concat(createAuthListenerMiddleware()),
+    middleware: (getDefault) => getDefault().prepend(createConsoleLoggerMiddleware()).concat(apiMiddleware),
   });
 ```
 

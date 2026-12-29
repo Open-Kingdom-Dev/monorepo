@@ -5,7 +5,6 @@
 The canonical store shape uses one reducer key per domain, all defined as named constants:
 
 ```
-store.auth          (AuthKey)           — JWT token, current user
 store.api           (ApiKey)            — RTK Query cache (backend API)
 store.logger        (LoggerKey)         — client-side log entries
 store.notifications (NotificationKey)   — UI notification queue
@@ -75,23 +74,16 @@ Never create a new `createApi()` instance for the backend — always use `baseAp
 
 ## Auth State
 
-Reading auth state in components:
+The session lives in an httpOnly cookie that JavaScript can't read. Account data comes only from the `/auth/me` query; never copy it, or any token, into Redux or `localStorage`.
 
 ```typescript
-import { selectToken, selectUser } from '@open-kingdom/shared-frontend-data-access-api-client';
-import { useSelector } from 'react-redux';
+import { useAuthControllerGetMeQuery } from '@open-kingdom/shared-frontend-data-access-api-client';
 
-const token = useSelector(selectToken);
-const user = useSelector(selectUser);
+const { data: user, error } = useAuthControllerGetMeQuery();
+const signedOut = !!error && 'status' in error && error.status === 401;
 ```
 
-Dispatching auth actions:
-
-```typescript
-import { setToken, setUser, clearAuth } from '@open-kingdom/shared-frontend-data-access-api-client';
-dispatch(setToken(token));
-dispatch(clearAuth());
-```
+`useAuthControllerLoginMutation` sets the cookie and refetches `/auth/me`. Check permissions with `useHasPermission(resource, action)`.
 
 ## Logging
 

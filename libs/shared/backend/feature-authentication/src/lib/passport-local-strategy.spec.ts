@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UnauthorizedException } from '@nestjs/common';
 
-import { User } from '@open-kingdom/shared-backend-data-access-users';
+import type { UserWithoutPassword } from '@open-kingdom/shared-backend-data-access-users';
 
 import { LocalStrategy } from './passport-local-strategy';
 import { AuthenticationService } from './authentication.service';
@@ -10,7 +10,7 @@ describe('LocalStrategy', () => {
   let strategy: LocalStrategy;
   let authService: jest.Mocked<AuthenticationService>;
 
-  const mockUser: Omit<User, 'password'> = {
+  const mockUser: UserWithoutPassword = {
     id: 1,
     email: 'test@example.com',
     firstName: 'John',

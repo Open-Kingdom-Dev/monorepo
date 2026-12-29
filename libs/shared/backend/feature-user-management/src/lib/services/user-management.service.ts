@@ -7,10 +7,11 @@ import {
 import {
   UsersService,
   User,
+  UserWithoutPassword,
 } from '@open-kingdom/shared-backend-data-access-users';
 import { UserRolesService } from './user-roles.service';
 
-export type UserWithoutPassword = Omit<User, 'password'>;
+export type { UserWithoutPassword };
 export type UserWithRole = UserWithoutPassword & { role: string | null };
 
 @Injectable()

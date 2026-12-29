@@ -1,6 +1,6 @@
 import { Body, Controller, Param, ParseIntPipe, Post } from '@nestjs/common';
 import {
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiForbiddenResponse,
   ApiOperation,
   ApiResponse,
@@ -17,7 +17,7 @@ import { ConvertLeadRequestDto } from '../dtos/convert-lead.dto';
 
 @ApiTags('Lead Conversion')
 @Controller('leads/:id/convert')
-@ApiBearerAuth('JWT-auth')
+@ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'Unauthorized' })
 @ApiForbiddenResponse({ description: 'Insufficient permissions' })
 export class LeadConversionController {

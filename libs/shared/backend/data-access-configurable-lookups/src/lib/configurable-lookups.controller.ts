@@ -11,7 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import {
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiForbiddenResponse,
   ApiNotFoundResponse,
   ApiOperation,
@@ -30,7 +30,7 @@ import {
 
 @ApiTags('Configurable Lookups')
 @Controller('configurable-lookups')
-@ApiBearerAuth('JWT-auth')
+@ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'Unauthorized' })
 @ApiForbiddenResponse({ description: 'Insufficient permissions' })
 export class ConfigurableLookupsController {

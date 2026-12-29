@@ -9,7 +9,7 @@ import {
 import {
   ApiTags,
   ApiOperation,
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiResponse,
   ApiNotFoundResponse,
   ApiForbiddenResponse,
@@ -22,9 +22,9 @@ import type { AuthenticatedRequest } from '../types';
 
 @ApiTags('Users')
 @Controller('users')
-@ApiBearerAuth('JWT-auth')
+@ApiCookieAuth()
 @ApiUnauthorizedResponse({
-  description: 'Unauthorized - Invalid or missing JWT token',
+  description: 'Unauthorized - Missing, unknown or expired session',
 })
 export class UsersController {
   constructor(private readonly userManagementService: UserManagementService) {}

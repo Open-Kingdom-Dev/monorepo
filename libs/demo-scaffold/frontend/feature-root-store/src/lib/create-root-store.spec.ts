@@ -91,4 +91,34 @@ describe('createRootStore', () => {
     expect(typeof state).toBe('object');
     expect(state[LoggerKey]).toBeDefined();
   });
+
+  describe('when a request is rejected', () => {
+    const rejected = (endpointName: string, status: number) => ({
+      type: 'api/executeQuery/rejected',
+      payload: { status },
+      meta: { arg: { endpointName } },
+    });
+    let consoleErrorSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
+    });
+
+    afterEach(() => {
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('treats a 401 from /auth/me as signed out, not an error', () => {
+      const store = createRootStore();
+      store.dispatch(rejected('authControllerGetMe', 401));
+      expect(selectLogs(store.getState())).toHaveLength(0);
+    });
+
+    it('still reports other failures', () => {
+      const store = createRootStore();
+      store.dispatch(rejected('authControllerGetMe', 500));
+      store.dispatch(rejected('usersControllerFindAll', 401));
+      expect(selectLogs(store.getState())).toHaveLength(2);
+    });
+  });
 });

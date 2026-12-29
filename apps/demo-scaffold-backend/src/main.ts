@@ -42,11 +42,7 @@ export async function bootstrap() {
 
   const config = createSwaggerConfig().build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('swagger', app, documentFactory, {
-    swaggerOptions: {
-      persistAuthorization: true, // Persist authorization across page refreshes
-    },
-  });
+  SwaggerModule.setup('swagger', app, documentFactory);
   await app.listen(port);
   Logger.log(
     `🚀 Application is running on: http://localhost:${port}/${globalPrefix}`

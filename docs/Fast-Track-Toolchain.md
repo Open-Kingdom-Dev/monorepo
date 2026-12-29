@@ -124,7 +124,7 @@ Every `items/*.md` uses the same sections so any LLM can execute it:
 6. **Done when** — checks that must pass, e2e happy paths that must exist.
 7. **Gap handling** — known gaps and what to do (build locally + issue).
 8. **Depends on / parallel-safe with** — for the orchestrator's scheduling.
-9. **Reference code** — which `demo-scaffold` files are **patterns to follow** and which are **showcase-only, never copy** (e.g. `localStorage` token persistence, `catFactsApi`, routes for the external-service stand-ins, the hand-written route list). If a file isn't listed, the agent asks the item's spec rather than copying it from the demo.
+9. **Reference code** — which `demo-scaffold` files are **patterns to follow** and which are **showcase-only, never copy** (e.g. `catFactsApi`, routes for the external-service stand-ins, the hand-written route list). If a file isn't listed, the agent asks the item's spec rather than copying it from the demo.
 
 ### 5.4 Orchestration rules
 
@@ -172,11 +172,11 @@ Each section: what exists in ok-monorepo today, v1 scope, prerequisites, and the
 
 ### 6.3 User management & admin panel
 
-- **Exists:** `feature-authentication` (JWT, `@Public()`, `JwtAuthGuard`), `data-access-users`, `feature-user-management` (backend + frontend, invitations), `util-rbac`, `data-access-activity-log`, Google auth emulator (twin).
+- **Exists:** `feature-authentication` (server sessions, `@Public()`, `SessionAuthGuard`), `data-access-users`, `feature-user-management` (backend + frontend, invitations), `util-rbac`, `data-access-activity-log`, Google auth emulator (twin).
 - **v1:** login/logout, Google login, invite → accept, password reset, `admin`/`user` roles with permissions, admin panel (D12), seed first admin.
-- **Today (checked 2026-11-12):** login survives a refresh only because the JWT is stored in `localStorage` (`storagePersistence(localStorage)`) and loaded back without checking it. When the access token expires (1h in the demo app, 60s library default), the user is effectively logged out. There's no refresh endpoint and no cookie, and `baseApi` doesn't handle a 401. No e2e test reloads the page. Any XSS can read the token.
+- **Today (checked 2026-12-24):** login creates a server session (#228): an httpOnly cookie, a `sessions` table with idle and absolute timeouts, and `GET /auth/me`. Still missing: CSRF (#229) and logout with cross-tab reset (#230). `baseApi` doesn't yet reset the cache when a session ends mid-use.
 - **Also today (checked 2026-12-15):** `PermissionGuard` lets any logged-in user reach a route that has no `@RequirePermission` (allow by default). ok-monorepo has no user deactivation, no logout endpoint and no password reset.
-- **Rule:** the demo app's `localStorage` token persistence is for showcasing libraries only. It is **never** used in a toolchain-generated app. Generated apps use server sessions (D13) and nothing else. Item files must say so explicitly, so agents don't copy `apps/demo-scaffold/app/store.config.ts`.
+- **Rule:** no app stores a credential in `localStorage` or Redux. Server sessions (D13) are the only sign-in state, in the demo and in generated apps.
 - **Rule:** deny by default (D11). Every controller or handler declares `@Public()`, `@Authenticated()` or `@RequirePermission()`. Frontend guards are UX only.
 - **Prereqs in ok-monorepo:** server sessions (D13) and the missing account pieces.
   - Sessions: `sessions` table (hashed session ID, user ID, created, last seen, expiry). Login creates one and sets the cookie; issue a new ID on login. Role changes need no rotation: the guard re-reads the user each request, so a new role applies on that user's next request. Idle timeout plus absolute lifetime. The auth guard loads the session and the user on every request and rejects inactive users.

@@ -1,93 +1,37 @@
-import {
-  OpenKingdomFeatureBackendAuthModule,
-  AuthModuleOptions,
-} from './feature-backend-auth.module';
-import { JWT_CONSTANTS } from './passport-jwt-strategy';
-import { AuthenticationService } from './authentication.service';
-import { LocalStrategy } from './passport-local-strategy';
-import { JwtStrategy } from './passport-jwt-strategy';
-import { AuthController } from './auth.controller';
+import { OpenKingdomFeatureBackendAuthModule } from './feature-backend-auth.module';
+import { DEFAULT_SESSION_OPTIONS, SESSION_OPTIONS } from './session.options';
 
+function sessionOptions(
+  ...args: Parameters<typeof OpenKingdomFeatureBackendAuthModule.forRoot>
+) {
+  const { providers } = OpenKingdomFeatureBackendAuthModule.forRoot(...args);
+  const provider = providers?.find(
+    (p) => 'provide' in p && p.provide === SESSION_OPTIONS
+  );
+  return (provider as { useValue: unknown }).useValue;
+}
+
+// Sign-in and sessions through the module are covered by
+// sessions.integration.spec.ts.
 describe('OpenKingdomFeatureBackendAuthModule', () => {
-  const mockOptions: AuthModuleOptions = {
-    jwtSecret: 'test-secret',
-    jwtExpiresIn: '1h',
-  };
-
-  it('should be defined', () => {
-    expect(OpenKingdomFeatureBackendAuthModule).toBeDefined();
+  it('needs no configuration', () => {
+    expect(sessionOptions()).toEqual(DEFAULT_SESSION_OPTIONS);
   });
 
-  it('should create a dynamic module with forRoot', () => {
-    const dynamicModule =
-      OpenKingdomFeatureBackendAuthModule.forRoot(mockOptions);
-
-    expect(dynamicModule).toBeDefined();
-    expect(dynamicModule.module).toBe(OpenKingdomFeatureBackendAuthModule);
-    expect(dynamicModule.imports).toBeDefined();
-    expect(dynamicModule.providers).toBeDefined();
-    expect(dynamicModule.controllers).toBeDefined();
-    expect(dynamicModule.exports).toBeDefined();
-  });
-
-  it('should include JWT constants provider', () => {
-    const dynamicModule =
-      OpenKingdomFeatureBackendAuthModule.forRoot(mockOptions);
-
-    const jwtConstantsProvider = dynamicModule.providers?.find(
-      (provider) =>
-        typeof provider === 'object' &&
-        'provide' in provider &&
-        provider.provide === JWT_CONSTANTS
-    );
-
-    expect(jwtConstantsProvider).toBeDefined();
-    expect(jwtConstantsProvider).toEqual({
-      provide: JWT_CONSTANTS,
-      useValue: { secret: mockOptions.jwtSecret },
+  it('keeps the defaults for options left out', () => {
+    expect(sessionOptions({ session: { idleTimeoutMs: 1000 } })).toEqual({
+      ...DEFAULT_SESSION_OPTIONS,
+      idleTimeoutMs: 1000,
     });
   });
 
-  it('should include all required providers', () => {
-    const dynamicModule =
-      OpenKingdomFeatureBackendAuthModule.forRoot(mockOptions);
-
-    expect(dynamicModule.providers).toContain(AuthenticationService);
-    expect(dynamicModule.providers).toContain(LocalStrategy);
-    expect(dynamicModule.providers).toContain(JwtStrategy);
-  });
-
-  it('should include all required imports', () => {
-    const dynamicModule =
-      OpenKingdomFeatureBackendAuthModule.forRoot(mockOptions);
-
-    expect(dynamicModule.imports).toBeDefined();
-    expect(dynamicModule.imports?.length).toBeGreaterThan(0);
-  });
-
-  it('should include all required controllers', () => {
-    const dynamicModule =
-      OpenKingdomFeatureBackendAuthModule.forRoot(mockOptions);
-
-    expect(dynamicModule.controllers).toContain(AuthController);
-  });
-
-  it('should include all required exports', () => {
-    const dynamicModule =
-      OpenKingdomFeatureBackendAuthModule.forRoot(mockOptions);
-
-    expect(dynamicModule.exports).toContain(AuthenticationService);
-    expect(dynamicModule.exports).toContain(JwtStrategy);
-  });
-
-  it('should use default jwtExpiresIn when not provided', () => {
-    const optionsWithoutExpiresIn: AuthModuleOptions = {
-      jwtSecret: 'test-secret',
-    };
-
-    const dynamicModule = OpenKingdomFeatureBackendAuthModule.forRoot(
-      optionsWithoutExpiresIn
+  // A NaN timeout would make every expiry check false: sessions never ending.
+  it.each([NaN, 0, -1, Infinity])('refuses a timeout of %p', (value) => {
+    expect(() => sessionOptions({ session: { idleTimeoutMs: value } })).toThrow(
+      'idleTimeoutMs must be a positive number'
     );
-    expect(dynamicModule).toBeDefined();
+    expect(() =>
+      sessionOptions({ session: { absoluteLifetimeMs: value } })
+    ).toThrow('absoluteLifetimeMs must be a positive number');
   });
 });

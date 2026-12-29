@@ -1,21 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Test, TestingModule } from '@nestjs/testing';
-import {
-  createConfigService,
-  nodeEnvAdapter,
-} from '@open-kingdom/shared-poly-util-env-config';
-
 import { AppModule } from './app.module';
-
-const envKeys = ['JWT_SECRET', 'JWT_EXPIRES_IN'] as const;
-const configService = createConfigService(envKeys, nodeEnvAdapter);
 
 jest.mock('@open-kingdom/demo-scaffold-backend-feature-root-schema', () => ({
   OpenKingdomFeatureRootSchemaModule: class MockFeatureRootSchemaModule {},
 }));
 
 jest.mock('@open-kingdom/shared-backend-feature-authentication', () => {
-  class MockJwtAuthGuard {
+  class MockSessionAuthGuard {
     canActivate() {
       return true;
     }
@@ -30,7 +22,7 @@ jest.mock('@open-kingdom/shared-backend-feature-authentication', () => {
         exports: [],
       }),
     },
-    JwtAuthGuard: MockJwtAuthGuard,
+    SessionAuthGuard: MockSessionAuthGuard,
   };
 });
 
@@ -213,14 +205,44 @@ describe('assembling the application', () => {
     expect(providers).toBeDefined();
   });
 
-  it('configures authentication with the environment settings', () => {
-    const {
-      OpenKingdomFeatureBackendAuthModule,
-    } = require('@open-kingdom/shared-backend-feature-authentication');
+  describe('session lifetimes', () => {
+    const originalEnv = process.env;
 
-    expect(OpenKingdomFeatureBackendAuthModule.forRoot).toHaveBeenCalledWith({
-      jwtSecret: configService.get('JWT_SECRET', 'your-secret-key-here'),
-      jwtExpiresIn: configService.get('JWT_EXPIRES_IN', '1h'),
+    afterEach(() => {
+      process.env = originalEnv;
+    });
+
+    function sessionOptionsWith(env: Record<string, string>) {
+      process.env = { ...originalEnv, ...env };
+      let session: unknown;
+      jest.isolateModules(() => {
+        require('./app.module');
+        const { OpenKingdomFeatureBackendAuthModule } = jest.requireMock(
+          '@open-kingdom/shared-backend-feature-authentication'
+        );
+        session =
+          OpenKingdomFeatureBackendAuthModule.forRoot.mock.lastCall[0].session;
+      });
+      return session;
+    }
+
+    it('come from the environment', () => {
+      expect(
+        sessionOptionsWith({
+          SESSION_IDLE_TIMEOUT_MINUTES: '5',
+          SESSION_LIFETIME_HOURS: '2',
+        })
+      ).toEqual({
+        idleTimeoutMs: 5 * 60 * 1000,
+        absoluteLifetimeMs: 2 * 60 * 60 * 1000,
+      });
+    });
+
+    it('are left to the library when unset', () => {
+      expect(sessionOptionsWith({})).toEqual({
+        idleTimeoutMs: undefined,
+        absoluteLifetimeMs: undefined,
+      });
     });
   });
 });

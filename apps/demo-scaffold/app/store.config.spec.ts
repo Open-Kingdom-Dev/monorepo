@@ -3,6 +3,16 @@ import { LoggerKey } from '@open-kingdom/shared-frontend-data-access-logger';
 
 describe('Store Configuration', () => {
   describe('createAppStore', () => {
+    it('removes the sign-in token earlier versions stored', () => {
+      localStorage.setItem('token', 'old-jwt');
+      localStorage.setItem('theme-mode', 'dark');
+
+      createAppStore();
+
+      expect(localStorage.getItem('token')).toBeNull();
+      expect(localStorage.getItem('theme-mode')).toBe('dark');
+    });
+
     it('should create a store with logger configuration', () => {
       const store = createAppStore();
 

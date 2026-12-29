@@ -1,4 +1,3 @@
-/* eslint-disable @nx/enforce-module-boundaries -- static imports for app module */
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import {
@@ -9,7 +8,7 @@ import {
 import { OpenKingdomFeatureRootSchemaModule } from '@open-kingdom/demo-scaffold-backend-feature-root-schema';
 import {
   OpenKingdomFeatureBackendAuthModule,
-  JwtAuthGuard,
+  SessionAuthGuard,
 } from '@open-kingdom/shared-backend-feature-authentication';
 import { EmailModule } from '@open-kingdom/shared-backend-feature-email';
 import {
@@ -38,8 +37,8 @@ import { loggingConfig } from '../config/logging.config';
 // Define the environment keys that this app uses
 const envKeys = [
   'PORT',
-  'JWT_SECRET',
-  'JWT_EXPIRES_IN',
+  'SESSION_IDLE_TIMEOUT_MINUTES',
+  'SESSION_LIFETIME_HOURS',
   'BASE_URL',
   'INVITATION_TOKEN_SECRET',
   'GMAIL_CLIENT_EMAIL',
@@ -76,12 +75,26 @@ function getEmailModule() {
   }
 }
 
+/** Undefined when unset, so the library's default applies. */
+function durationFromEnv(
+  key: 'SESSION_IDLE_TIMEOUT_MINUTES' | 'SESSION_LIFETIME_HOURS',
+  unitMs: number
+): number | undefined {
+  const value = configService.get(key);
+  return value === undefined ? undefined : Number(value) * unitMs;
+}
+
 @Module({
   imports: [
     OpenKingdomFeatureRootSchemaModule,
     OpenKingdomFeatureBackendAuthModule.forRoot({
-      jwtSecret: configService.get('JWT_SECRET', 'your-secret-key-here'),
-      jwtExpiresIn: configService.get('JWT_EXPIRES_IN', '1h'),
+      session: {
+        idleTimeoutMs: durationFromEnv('SESSION_IDLE_TIMEOUT_MINUTES', 60_000),
+        absoluteLifetimeMs: durationFromEnv(
+          'SESSION_LIFETIME_HOURS',
+          3_600_000
+        ),
+      },
     }),
     getEmailModule(),
     FeatureUserManagementModule.forRoot({
@@ -105,7 +118,7 @@ function getEmailModule() {
   providers: [
     { provide: APP_FILTER, useClass: UnexpectedErrorFilter },
     { provide: ROLE_RESOLVER, useExisting: UserRolesService },
-    { provide: APP_GUARD, useClass: JwtAuthGuard },
+    { provide: APP_GUARD, useClass: SessionAuthGuard },
     { provide: APP_GUARD, useClass: PermissionGuard },
     { provide: APP_INTERCEPTOR, useClass: GcsErrorSimulationInterceptor },
   ],

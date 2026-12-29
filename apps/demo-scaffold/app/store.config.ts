@@ -1,14 +1,15 @@
 import { createRootStore } from '@open-kingdom/demo-scaffold-frontend-feature-root-store';
-import {
-  configureAuth,
-  storagePersistence,
-} from '@open-kingdom/shared-frontend-data-access-api-client';
 
-// Configure auth before store creation
-configureAuth({
-  persistence: storagePersistence(localStorage),
-});
+// Earlier versions kept the sign-in token here; nothing reads it any more.
+function removeLegacyToken() {
+  try {
+    localStorage.removeItem('token');
+  } catch {
+    // Storage is blocked, so there is no token either
+  }
+}
 
 export function createAppStore() {
+  removeLegacyToken();
   return createRootStore();
 }

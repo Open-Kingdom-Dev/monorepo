@@ -5,30 +5,13 @@ import {
   fetchBaseQuery,
   FetchBaseQueryError,
 } from '@reduxjs/toolkit/query/react';
-import { AuthKey, AuthState, getAuthAdapter } from './auth.slice';
 import { getApiBaseUrl } from './apiConfig';
 
 export const ApiKey = 'api';
 
-const rawBaseQuery = fetchBaseQuery({
-  baseUrl: '',
-  prepareHeaders: (headers, { getState }) => {
-    const state = getState() as { [AuthKey]?: AuthState };
-    const authState = state[AuthKey];
-    const token = authState ? authState.token : undefined;
-    const adapter = getAuthAdapter();
-
-    if (token) {
-      if (adapter) {
-        adapter.prepareHeaders(headers, token);
-      } else {
-        headers.set('Authorization', `Bearer ${token}`);
-      }
-    }
-
-    return headers;
-  },
-});
+// The session cookie authenticates requests. App and API share one origin, so
+// fetch's default `same-origin` credentials mode sends it.
+const rawBaseQuery = fetchBaseQuery({ baseUrl: '' });
 
 // Resolves the base URL per request (fetchBaseQuery only accepts a static
 // string) so `setApiBaseUrl()` takes effect at runtime. Default behavior is

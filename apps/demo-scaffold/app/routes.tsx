@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { crmRoutes } from '@open-kingdom/crm-frontend-feature-crm';
 import { AppLayout } from './app-layout';
+import { SignedInRoutes } from './components/require-session';
 import AboutComponent from './routes/about';
 import { Home } from './routes/home';
 import Profile from './routes/profile';
@@ -21,9 +22,14 @@ export const router = createBrowserRouter([
       { path: '', Component: Home },
       { path: 'about', Component: AboutComponent },
       { path: 'profile', Component: Profile },
-      { path: 'admin/users', Component: UserManagement },
       { path: 'accept-invitation', Component: AcceptInvitationRoute },
-      ...crmRoutes,
+      {
+        Component: SignedInRoutes,
+        children: [
+          { path: 'admin/users', Component: UserManagement },
+          ...crmRoutes,
+        ],
+      },
       { path: 'gcs-demo', Component: GcsDemo },
       { path: 'gmail-demo', Component: GmailDemo },
       { path: 'youtube-demo', Component: YouTubeDemo },

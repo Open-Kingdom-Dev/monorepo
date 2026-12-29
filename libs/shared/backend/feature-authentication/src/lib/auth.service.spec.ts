@@ -1,5 +1,4 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { JwtService } from '@nestjs/jwt';
 import { UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
@@ -9,13 +8,14 @@ import {
 } from '@open-kingdom/shared-backend-data-access-users';
 
 import { AuthenticationService } from './authentication.service';
+import { DEFAULT_SESSION_OPTIONS, SESSION_OPTIONS } from './session.options';
+import { SessionsService } from './sessions.service';
 
 jest.mock('bcrypt');
 
 describe('AuthService', () => {
   let service: AuthenticationService;
   let usersService: jest.Mocked<UsersService>;
-  let jwtService: jest.Mocked<JwtService>;
   const mockedBcrypt = bcrypt as jest.Mocked<typeof bcrypt>;
 
   const mockUser: User = {
@@ -31,21 +31,17 @@ describe('AuthService', () => {
       findOne: jest.fn(),
     };
 
-    const mockJwtService = {
-      sign: jest.fn(),
-    };
-
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AuthenticationService,
         { provide: UsersService, useValue: mockUsersService },
-        { provide: JwtService, useValue: mockJwtService },
+        { provide: SessionsService, useValue: {} },
+        { provide: SESSION_OPTIONS, useValue: DEFAULT_SESSION_OPTIONS },
       ],
     }).compile();
 
     service = module.get<AuthenticationService>(AuthenticationService);
     usersService = module.get(UsersService);
-    jwtService = module.get(JwtService);
   });
 
   afterEach(() => {
@@ -88,23 +84,6 @@ describe('AuthService', () => {
       await expect(
         service.validateUser('unknown@example.com', 'password')
       ).rejects.toThrow(UnauthorizedException);
-    });
-  });
-
-  describe('signing in', () => {
-    it('creates a session token with the user identity', async () => {
-      const { password: _, ...userWithoutPassword } = mockUser;
-      const expectedToken = 'jwt-token';
-
-      jwtService.sign.mockReturnValue(expectedToken);
-
-      const result = await service.login(userWithoutPassword);
-
-      expect(result).toEqual({ access_token: expectedToken });
-      expect(jwtService.sign).toHaveBeenCalledWith({
-        username: mockUser.email,
-        id: mockUser.id,
-      });
     });
   });
 });

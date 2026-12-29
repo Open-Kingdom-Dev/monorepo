@@ -8,7 +8,7 @@ This monorepo is designed as a **toolkit for AI-assisted code generation**. When
 
 Before generating any code, answer:
 
-1. **Does this feature need authentication?** → Use `OpenKingdomFeatureBackendAuthModule` + `JwtAuthGuard`
+1. **Does this feature need authentication?** → Use `OpenKingdomFeatureBackendAuthModule` + `SessionAuthGuard`
 2. **Does this feature need users?** → Use `UsersService` from `data-access-users`
 3. **Does this feature send emails?** → Use `EmailService` from `feature-email`
 4. **Does this feature manage users/invitations?** → Use `FeatureUserManagementModule`
@@ -64,7 +64,7 @@ npm run client:generate-all
 
 Do not regenerate these — they already exist:
 
-- JWT authentication logic → use `feature-authentication`
+- Login and session logic → use `feature-authentication`
 - User CRUD → use `data-access-users` + `UsersService`
 - Email sending → use `feature-email` + `EmailService`
 - User invitation system → use `feature-user-management`

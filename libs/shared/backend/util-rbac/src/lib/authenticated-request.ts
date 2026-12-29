@@ -3,7 +3,7 @@
  * packages.
  *
  * Every OpenKingdom controller that needs the caller reads `req.user.id`
- * (record ownership) — nothing more. In the standard stack, `JwtAuthGuard`
+ * (record ownership) — nothing more. In the standard stack, `SessionAuthGuard`
  * populates `req.user` and `PermissionGuard` decorates it with
  * `role`/`permissions`. In EMBEDDED mode, the host registers neither guard and
  * instead stamps this shape from its own auth middleware:

@@ -1,12 +1,9 @@
 import { useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import {
-  useAuthControllerLoginMutation,
-  useAuthControllerGetProfileQuery,
+  useAuthControllerGetMeQuery,
   useEmailControllerSendEmailMutation,
-  selectIsAuthenticated,
-  setToken,
-  logout,
+  type ProfileResponseDto,
 } from '@open-kingdom/shared-frontend-data-access-api-client';
 import { showSuccessNotification } from '@open-kingdom/shared-frontend-data-access-notifications';
 import {
@@ -16,6 +13,7 @@ import {
   Card,
   CardContent,
 } from '@open-kingdom/shared-frontend-ui-primitives';
+import { RequireSession } from '../components/require-session';
 
 function EmailForm() {
   const dispatch = useDispatch();
@@ -100,115 +98,18 @@ function EmailForm() {
   );
 }
 
-function LoginForm() {
-  const dispatch = useDispatch();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [login, { isLoading, error }] = useAuthControllerLoginMutation();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      const result = await login({ loginDto: { email, password } }).unwrap();
-      if (result.access_token) {
-        dispatch(setToken(result.access_token));
-      }
-    } catch {
-      // Error state handled by RTK Query
-    }
-  };
-
-  return (
-    <Card className="max-w-md mx-auto mt-8">
-      <CardContent className="p-6">
-        <h1 className="text-2xl font-bold mb-4 text-foreground">Login</h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <Label htmlFor="email" className="mb-1">
-              Email
-            </Label>
-            <Input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@gmail.com"
-              required
-            />
-          </div>
-          <div>
-            <Label htmlFor="password" className="mb-1">
-              Password
-            </Label>
-            <Input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="admin"
-              required
-            />
-          </div>
-          {error && (
-            <p className="text-destructive text-sm">Invalid credentials</p>
-          )}
-          <Button type="submit" disabled={isLoading} className="w-full">
-            {isLoading ? 'Logging in...' : 'Login'}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
-  );
-}
-
-function ProfileCard() {
-  const dispatch = useDispatch();
-  const {
-    data: profile,
-    isLoading,
-    error,
-  } = useAuthControllerGetProfileQuery();
-
-  if (isLoading) {
-    return (
-      <Card className="max-w-md mx-auto mt-8">
-        <CardContent className="p-6">
-          <p className="text-muted-foreground">Loading...</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (error || !profile) {
-    return (
-      <Card className="max-w-md mx-auto mt-8">
-        <CardContent className="p-6">
-          <p className="text-destructive">Error loading profile</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
+function ProfileCard({ user }: { user: ProfileResponseDto }) {
   const fields = [
-    { label: 'ID', value: profile?.id },
-    { label: 'Email', value: profile?.email },
-    { label: 'First Name', value: profile?.firstName || 'N/A' },
-    { label: 'Last Name', value: profile?.lastName || 'N/A' },
+    { label: 'ID', value: user.id },
+    { label: 'Email', value: user.email },
+    { label: 'First Name', value: user.firstName || 'N/A' },
+    { label: 'Last Name', value: user.lastName || 'N/A' },
   ];
 
   return (
     <Card className="max-w-md mx-auto mt-8">
       <CardContent className="p-6">
-        <div className="flex justify-between items-center mb-4">
-          <h1 className="text-2xl font-bold text-foreground">Profile</h1>
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={() => dispatch(logout())}
-          >
-            Logout
-          </Button>
-        </div>
+        <h1 className="text-2xl font-bold mb-4 text-foreground">Profile</h1>
         <div className="space-y-3">
           {fields.map(({ label, value }) => (
             <div key={label}>
@@ -224,12 +125,28 @@ function ProfileCard() {
   );
 }
 
-export default function Profile() {
-  const isLoggedIn = useSelector(selectIsAuthenticated);
+function Account() {
+  const { data: user, error } = useAuthControllerGetMeQuery();
 
+  if (error || !user) {
+    return (
+      <Card className="max-w-md mx-auto mt-8">
+        <CardContent className="p-6">
+          <p className="text-destructive">Error loading profile</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return <ProfileCard user={user} />;
+}
+
+export default function Profile() {
   return (
     <>
-      {isLoggedIn ? <ProfileCard /> : <LoginForm />}
+      <RequireSession>
+        <Account />
+      </RequireSession>
       <EmailForm />
     </>
   );

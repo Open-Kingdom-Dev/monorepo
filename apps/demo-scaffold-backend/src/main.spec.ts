@@ -89,10 +89,7 @@ describe('Main Module', () => {
     expect(mockSwaggerModule.setup).toHaveBeenCalledWith(
       'swagger',
       mockApp,
-      expect.any(Function),
-      expect.objectContaining({
-        swaggerOptions: { persistAuthorization: true },
-      })
+      expect.any(Function)
     );
     const [, , documentFactory] = mockSwaggerModule.setup.mock.calls[0];
     documentFactory();

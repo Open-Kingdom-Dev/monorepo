@@ -3,7 +3,7 @@ import { copyFileSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { test, expect, APIRequestContext, Page } from '@playwright/test';
+import { test, expect, APIRequestContext } from '@playwright/test';
 // The config requires this package lazily only to survive Nx's graph pass;
 // code splitting is moot in Node-run tests.
 // eslint-disable-next-line @nx/enforce-module-boundaries
@@ -14,9 +14,7 @@ import {
 } from '@open-kingdom/shared-backend-util-port-lease';
 
 import { PortLeaseDemoPage } from './pages/PortLeaseDemoPage';
-
-// Set by playwright.config.ts, which starts the backend on a leased port.
-const backendURL = process.env['PORT_LEASE_E2E_BACKEND_URL'] ?? '';
+import { backendURL, routeApiToBackend } from './utils';
 
 interface PortLeaseStatus {
   slot: number;
@@ -58,18 +56,6 @@ function addLeasedWorktree() {
       rmSync(parent, { recursive: true, force: true });
     },
   };
-}
-
-// The preview server has no /api proxy, so send the page's API calls to the
-// real backend.
-async function routeApiToBackend(page: Page) {
-  await page.route('**/api/**', async (route) => {
-    const { pathname, search } = new URL(route.request().url());
-    const response = await route.fetch({
-      url: `${backendURL}${pathname}${search}`,
-    });
-    await route.fulfill({ response });
-  });
 }
 
 async function stop(child: ChildProcess) {

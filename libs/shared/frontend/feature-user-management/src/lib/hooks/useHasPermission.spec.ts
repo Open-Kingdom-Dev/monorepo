@@ -1,15 +1,15 @@
 import { renderHook } from '@testing-library/react';
 import { useHasPermission } from './useHasPermission';
 
-const mockProfileQuery = jest.fn();
+const mockMeQuery = jest.fn();
 
 jest.mock('@open-kingdom/shared-frontend-data-access-api-client', () => ({
-  useAuthControllerGetProfileQuery: () => mockProfileQuery(),
+  useAuthControllerGetMeQuery: () => mockMeQuery(),
 }));
 
 describe('useHasPermission', () => {
   it('grants access when the user has the requested permission', () => {
-    mockProfileQuery.mockReturnValue({
+    mockMeQuery.mockReturnValue({
       data: { permissions: ['users:read', 'users:delete'] },
     });
 
@@ -18,7 +18,7 @@ describe('useHasPermission', () => {
   });
 
   it('denies access when the user lacks the requested permission', () => {
-    mockProfileQuery.mockReturnValue({
+    mockMeQuery.mockReturnValue({
       data: { permissions: ['users:read'] },
     });
 
@@ -26,8 +26,8 @@ describe('useHasPermission', () => {
     expect(result.current).toBe(false);
   });
 
-  it('denies access while the profile is still loading', () => {
-    mockProfileQuery.mockReturnValue({ data: undefined });
+  it('denies access while the current user is still loading', () => {
+    mockMeQuery.mockReturnValue({ data: undefined });
 
     const { result } = renderHook(() => useHasPermission('users', 'read'));
     expect(result.current).toBe(false);
